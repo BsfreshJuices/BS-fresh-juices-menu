@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F8F1"><title>BS Fresh Juices — Loyalty Preview</title>
+<style>
+:root{--green:#245B46;--green2:#39765B;--cream:#F7F8F1;--gold:#D5A94F;--ink:#26352D;--muted:#748078;--line:#e5e9e1}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{background:#fff4df;padding:24px 16px 22px;text-align:center;border-bottom:1px solid #eee8d9}
+.logo{font-size:12px;letter-spacing:3px;color:var(--green2);font-weight:800}.brand{font-size:27px;font-weight:900;letter-spacing:1.5px;color:var(--green);margin:7px 0}.tag{font-size:11px;letter-spacing:2px;color:#8a795e}
+main{max-width:760px;margin:22px auto;padding:0 15px 45px}
+.tabs{display:flex;gap:8px;background:#e9eee7;padding:5px;border-radius:13px;margin-bottom:18px}
+.tabs button{flex:1;border:0;border-radius:10px;padding:12px;background:transparent;color:var(--green);font-weight:800;font-size:14px;cursor:pointer}
+.tabs button.active{background:white;box-shadow:0 2px 9px #1d49300e}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #244b3610;margin-bottom:15px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:900}.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:8px 0 16px}
+h1,h2,h3,p{margin-top:0}.cardhead h1{font-size:24px;color:var(--green);margin:0 0 5px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.pill{background:#f7f2e6;color:#80642c;border-radius:30px;padding:8px 11px;font-size:11px;font-weight:800;white-space:nowrap}
+.progressrow{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;font-size:13px;font-weight:800;color:var(--green)}
+.track{height:8px;background:#edf0e9;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--gold));border-radius:20px;transition:width .25s}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0}
+.stamp{aspect-ratio:1.45;border:1.5px dashed #cbd5cb;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#a0aaa0;background:#fbfcf9;gap:5px}
+.stamp.done{border:1.5px solid var(--green);background:#edf4ee;color:var(--green)}
+.stamp .num{font-size:11px;font-weight:800}.stamp .mark{font-size:25px;line-height:1}
+.stamp.done .mark{color:var(--gold)}
+.reward{border:1px solid #ead9ae;background:linear-gradient(135deg,#fffaf0,#f8f1df);border-radius:14px;padding:15px;display:flex;gap:12px;align-items:center}
+.gift{width:42px;height:42px;border-radius:12px;background:#f0e2bd;display:grid;place-items:center;font-size:23px;flex:none}
+.reward b{display:block;color:#755a27;margin-bottom:4px}.reward small{color:#877b62;line-height:1.5}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin:13px 2px 0}
+.hidden{display:none!important}
+h2{font-size:19px;color:var(--green);margin:0 0 7px}.sectiondesc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:17px}
+label{display:block;font-size:12px;font-weight:800;color:#536057;margin:13px 0 6px}
+input,select{width:100%;border:1px solid #d9e0d8;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.primary{border:0;border-radius:10px;padding:12px 16px;background:var(--green);color:white;font-weight:800;cursor:pointer}
+button.soft{border:1px solid #dce5dc;border-radius:10px;padding:11px 14px;background:#f6f8f4;color:var(--green);font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.customerline{background:#f7f9f6;border:1px solid #e7ece5;border-radius:12px;padding:13px;margin-top:14px}
+.customerline b{color:var(--green)}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.adminstamp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adminstamp strong{font-size:14px;color:var(--green)}.adminstamp span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#98a198;font-size:11px;padding:10px 0 25px}
+@media(max-width:480px){.panel{padding:16px}.cardhead h1{font-size:21px}.grid{grid-template-columns:1fr}.stamps{gap:8px}.stamp{border-radius:10px}.stamp .mark{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="logo">BS</div><div class="brand">BS FRESH JUICES</div><div class="tag">FRESH DRINKS · COFFEE · MORE</div></header>
+<main>
+ <div class="tabs"><button id="customerTab" class="active" type="button">بطاقة الزبون</button><button id="adminTab" type="button">معاينة الإدارة</button></div>
+ <section id="customerView">
+  <div class="panel">
+   <div class="eyebrow">BS FRESH JUICES · REWARDS</div>
+   <div class="cardhead"><div><h1>بطاقة الولاء</h1><p class="sub">كل عملية شراء مؤهلة بتقرّبك خطوة من هديتك.</p></div><span class="pill">9 أختام = هدية</span></div>
+   <div class="progressrow"><span id="progressText">0 من 9 أختام</span><span id="percent">0%</span></div><div class="track"><div id="progressFill" class="fill"></div></div>
+   <div id="stamps" class="stamps"></div>
+   <div id="reward" class="reward hidden"><div class="gift">🎁</div><div><b id="rewardName">عصير مجاني</b><small>مبروك! أكملت الأختام التسعة وصارت المكافأة إلك.</small></div></div>
+   <p class="note">الأختام تُضاف من قبل BS Fresh Juices فقط، بعد إتمام عملية الشراء. لا يمكن للزبون إضافة الأختام بنفسه.</p>
+  </div>
+  <div class="panel">
+   <h2>بطاقتك الرقمية</h2><p class="sectiondesc">بالتطبيق الفعلي، رح تنربط البطاقة برقم هاتفك حتى تقدر ترجع إلها من نفس رابط المنيو.</p>
+   <label for="demoPhone">رقم الهاتف — مثال للمعاينة فقط</label><input id="demoPhone" placeholder="+961 70 000 000">
+   <div class="actions"><button class="primary" id="showCard">عرض البطاقة التجريبية</button></div>
+   <div class="status" id="customerStatus">هذه معاينة شكلية، ولا يتم إرسال أو حفظ أي بيانات.</div>
+  </div>
+ </section>
+ <section id="adminView" class="hidden">
+  <div class="panel">
+   <div class="eyebrow">ADMIN CONTROL · PREVIEW</div><h2>إعدادات برنامج الولاء</h2><p class="sectiondesc">غيّر القواعد وشوف كيف بتنعكس فوراً على بطاقة الزبون. التعديلات هون تجريبية فقط.</p>
+   <div class="grid"><div><label for="stampCount">عدد الأختام المطلوبة</label><input id="stampCount" type="number" min="1" max="20" value="9"></div><div><label for="rewardInput">اسم المكافأة</label><input id="rewardInput" value="عصير مجاني"></div></div>
+   <label for="eligibility">قاعدة الحصول على الختم</label><select id="eligibility"><option>ختم واحد لكل عملية شراء من BS Fresh Juices</option><option>ختم واحد عند شراء أي عصير</option><option>ختم واحد عند شراء فاتورة فوق مبلغ محدد</option></select>
+   <label for="expiry">صلاحية الأختام</label><select id="expiry"><option>بدون انتهاء صلاحية</option><option>6 أشهر</option><option>12 شهراً</option></select>
+   <div class="actions"><button class="primary" id="applySettings">تطبيق الإعدادات على المعاينة</button><button class="soft" id="resetDemo">إعادة ضبط التجربة</button></div>
+   <div class="status" id="settingsStatus">الإعدادات الحالية: 9 أختام مقابل عصير مجاني.</div>
+  </div>
+  <div class="panel">
+   <h2>إضافة ختم لزبون</h2><p class="sectiondesc">بالنظام الحقيقي، هذه الخطوة بتكون محمية بتسجيل دخول الإدارة.</p>
+   <div class="customerline adminstamp"><div><strong>زبون تجريبي</strong><br><span id="adminCount">0 / 9 أختام</span></div><button class="primary" id="addStamp">＋ إضافة ختم</button></div>
+   <div class="actions"><button class="soft" id="removeStamp">− إزالة آخر ختم</button><button class="soft" id="redeem">تسجيل استلام المكافأة</button></div>
+   <div class="status" id="adminStatus">لم تتم إضافة أي أختام بعد.</div>
+   <p class="note">لن يستطيع الزبون منح نفسه ختماً. إضافة الأختام واستبدال المكافآت ستكون من لوحة الإدارة فقط.</p>
+  </div>
+ </section>
+ <footer>BS FRESH JUICES · LOYALTY PROGRAM PREVIEW</footer>
+</main>
+<script>
+let required=9,stamps=0,rewardName="عصير مجاني",earned=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const pct=Math.round(stamps/required*100);
+ $("progressText").textContent=stamps+" من "+required+" أختام";
+ $("percent").textContent=pct+"%";$("progressFill").style.width=pct+"%";
+ $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?'done':'')+'"><span class="mark">'+(i<stamps?'✓':'○')+'</span><span class="num">الختم '+(i+1)+'</span></div>').join("");
+ $("rewardName").textContent=rewardName;$("reward").classList.toggle("hidden",stamps<required||earned);
+ $("adminCount").textContent=stamps+" / "+required+" أختام";
+ $("addStamp").disabled=stamps>=required;$("removeStamp").disabled=stamps===0;
+ $("redeem").disabled=stamps<required||earned;
+}
+function tab(which){
+ $("customerView").classList.toggle("hidden",which!=="customer");
+ $("adminView").classList.toggle("hidden",which!=="admin");
+ $("customerTab").classList.toggle("active",which==="customer");
+ $("adminTab").classList.toggle("active",which==="admin");
+}
+$("customerTab").onclick=()=>tab("customer");$("adminTab").onclick=()=>tab("admin");
+$("applySettings").onclick=()=>{
+ const n=Number($("stampCount").value),name=$("rewardInput").value.trim();
+ if(!Number.isInteger(n)||n<1||n>20){$("settingsStatus").textContent="اختار عدد بين 1 و20.";return;}
+ if(!name){$("settingsStatus").textContent="اكتب اسم المكافأة أولاً.";return;}
+ required=n;rewardName=name;stamps=Math.min(stamps,required);earned=false;render();
+ $("settingsStatus").textContent="تم تطبيق الإعدادات على المعاينة فقط.";
+};
+$("addStamp").onclick=()=>{if(stamps<required){stamps++;render();$("adminStatus").textContent=stamps===required?"اكتملت الأختام! الزبون صار مستحق للمكافأة.":"تمت إضافة ختم تجريبي.";}}
+$("removeStamp").onclick=()=>{if(stamps>0){stamps--;earned=false;render();$("adminStatus").textContent="تمت إزالة آخر ختم تجريبي.";}};
+$("redeem").onclick=()=>{if(stamps>=required&&!earned){earned=true;stamps=0;render();$("adminStatus").textContent="تم تسجيل استلام المكافأة وبدأت دورة جديدة.";}};
+$("resetDemo").onclick=()=>{required=9;stamps=0;rewardName="عصير مجاني";earned=false;$("stampCount").value=9;$("rewardInput").value=rewardName;$("eligibility").selectedIndex=0;$("expiry").selectedIndex=0;render();$("settingsStatus").textContent="رجعت المعاينة للإعدادات الافتراضية."; $("adminStatus").textContent="تمت إعادة ضبط التجربة.";};
+$("showCard").onclick=()=>{$("customerStatus").textContent="هذه بطاقة تجريبية فقط. التسجيل الحقيقي سيتم بعد تجهيز قاعدة البيانات والتحقق من رقم الهاتف.";};
+render();
+</script>
+</body></html>
