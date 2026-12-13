@@ -30,6 +30,7 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 <h2>بطاقة الولاء الخاصة فيك</h2>
 <p class="muted">سجّل بإيميلك، ورح نبعثلك رمز تحقق على بريدك الإلكتروني. ما في حاجة لرقم هاتف.</p>
 <div id="emailStep">
+<label for="fullName">الاسم الكامل</label><input id="fullName" type="text" autocomplete="name" maxlength="100" placeholder="اكتب اسمك الكامل" required>
 <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
 <button id="sendCode">إرسال رمز التحقق</button>
 </div>
@@ -54,7 +55,7 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null;const REQUEST_COOLDOWN_MS=30*60*1000;
+const $=id=>document.getElementById(id);let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
@@ -63,8 +64,10 @@ function setup(){
  sb.auth.getSession().then(({data})=>{if(data.session)loadCard();});
 }
 $("sendCode").onclick=async()=>{
- const email=$("email").value.trim().toLowerCase();
+ const email=$("email").value.trim().toLowerCase(),fullName=$("fullName").value.trim();
+ if(fullName.length<2){status("اكتب اسمك الكامل أولاً.");return;}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status("أدخل بريداً إلكترونياً صحيحاً.");return;}
+ pendingFullName=fullName;
  if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
  $("sendCode").disabled=true;status("عم نرسل رمز التحقق...");
  try{
@@ -82,24 +85,24 @@ $("verifyCode").onclick=async()=>{
  try{
   const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
   if(error){status("الرمز غير صحيح أو انتهت صلاحيته: "+error.message);return;}
-  await loadCard();
+  await loadCard(pendingFullName);
  }catch(e){status("تعذّر التحقق من الرمز: "+(e.message||e));}
  finally{$("verifyCode").disabled=false;}
 };
 $("backEmail").onclick=()=>{$("emailStep").hidden=false;$("codeStep").hidden=true;status("أدخل الإيميل الصحيح.");};
-async function loadCard(){
+async function loadCard(fullName=null){
  $("authCard").hidden=true;
- const reg=await sb.rpc("loyalty_register_customer");
+ const reg=await sb.rpc("loyalty_register_customer",{p_full_name:fullName});
  if(reg.error){$("authCard").hidden=false;status("تعذّر تفعيل البطاقة: "+reg.error.message);return;}
  customer=reg.data;
  if(!customer.is_active){$("authCard").hidden=false;status("هذه البطاقة موقوفة حالياً. تواصل مع إدارة المحل.");return;}
  const [p,s]=await Promise.all([
-  sb.from("loyalty_customers").select("id,email,stamps,is_active").eq("id",customer.id).single(),
+  sb.from("loyalty_customers").select("id,email,full_name,stamps,is_active").eq("id",customer.id).single(),
   sb.from("loyalty_settings").select("*").eq("id",1).single()
  ]);
  if(p.error||s.error){$("authCard").hidden=false;status((p.error||s.error).message);return;}
  customer=p.data;settings=s.data;
- $("loyaltyCard").hidden=false;$("customerEmail").textContent=customer.email;
+ $("loyaltyCard").hidden=false;$("customerEmail").textContent=(customer.full_name||"")+" · "+customer.email;
  renderCard();
 }
 function formatWait(ms){
