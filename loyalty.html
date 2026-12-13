@@ -169,6 +169,13 @@ let pageLang="ar";
 function tr(key){return translations[pageLang][key]||translations.ar[key]||key;}
 function applyPageLanguage(previousLang=pageLang){
  const en=pageLang==="en";
+ // Apply the three customer-facing labels immediately, before any other
+ // page translation can fail because of an unrelated missing element.
+ $("requestStamp").textContent=en?"Request a stamp after purchase":"طلب ختم بعد الشراء";
+ $("requestReviewText").textContent=en
+  ?"Stamp requests are reviewed and approved by the BS Fresh Juices team; they are not added automatically."
+  :"طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.";
+ $("coffeeJuiceText").textContent=en?"FRESH JUICES & COFFEE":"عصائر طازجة وقهوة";
  const oldTexts=translations[previousLang]||translations.ar;
  const localizeStatus=(el)=>{if(!el)return;const value=el.textContent||"";for(const [key,oldText] of Object.entries(oldTexts)){if(value===oldText){el.textContent=tr(key);return;}if(oldText&&value.startsWith(oldText)){el.textContent=tr(key)+value.slice(oldText.length);return;}}};
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
@@ -268,8 +275,7 @@ function startCooldownTicker(){
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="${pageLang==="ar"?"مكافأة":"Reward"}">✦</div>`;
- const configuredReward=pageLang==="ar"?(settings.reward_name_ar||"مشروب مجاني"):(settings.reward_name_en||"Free drink");
- const rewardName=pageLang==="en"&&/[\u0600-\u06FF]/.test(configuredReward)?"Free drink":configuredReward;
+ const rewardName=pageLang==="en"?"Free drink":(settings.reward_name_ar||"مشروب مجاني");
  $("reward").textContent=rewardName+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
