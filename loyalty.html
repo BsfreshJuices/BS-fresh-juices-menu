@@ -110,10 +110,23 @@ header p{font-size:10px;letter-spacing:2.5px;color:#d8c69c}
  #customerName{padding-left:18px;padding-right:18px}
 }
 
+
+.loyalty-top{max-width:650px;margin:0 auto 8px;display:flex;justify-content:flex-end;direction:ltr}
+.lang-toggle{width:auto;margin:0;padding:7px 15px;border:1px solid #d8c69c;border-radius:22px;background:transparent;color:#f8f0dc;font-size:12px}
+html[dir="ltr"] body{text-align:left}
+html[dir="ltr"] #customerName{text-align:left!important;direction:ltr!important}
+html[dir="ltr"] #loyaltyCard>.row{direction:ltr}
+html[dir="ltr"] #reward{text-align:left}
+html[dir="ltr"] #authCard{text-align:left}
+html[dir="ltr"] label{text-align:left}
+html[dir="ltr"] input{text-align:left;direction:ltr}
+html[dir="ltr"] #loyaltyCard:after{direction:ltr}
+html[dir="ltr"] .reward-panel{direction:ltr}
+html[dir="ltr"] .coffee-juice{direction:ltr}
 </style>
 </head>
 <body>
-<header><h1>BS FRESH JUICES</h1><p>JUICES · COFFEE · FRESH DRINKS</p></header>
+<header><div class="loyalty-top"><button type="button" id="language" class="lang-toggle">English</button></div><h1>BS FRESH JUICES</h1><p>JUICES · COFFEE · FRESH DRINKS</p></header>
 <main>
 <section class="card" id="authCard">
 <h2>بطاقة الولاء الخاصة فيك</h2>
@@ -145,7 +158,34 @@ header p{font-size:10px;letter-spacing:2.5px;color:#d8c69c}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
+const $=id=>document.getElementById(id);
+
+const translations={
+ ar:{switch:"English",authTitle:"بطاقة الولاء الخاصة فيك",authIntro:"سجّل بإيميلك، ورح نبعثلك رمز تحقق على بريدك الإلكتروني. ما في حاجة لرقم هاتف.",fullName:"الاسم الكامل",namePlaceholder:"اكتب اسمك الكامل",email:"البريد الإلكتروني",send:"إرسال رمز التحقق",codeLabel:"رمز التحقق المرسل إلى إيميلك",codePlaceholder:"أدخل الرمز",verify:"تأكيد الرمز والدخول",changeEmail:"تغيير الإيميل",start:"أدخل إيميلك للبدء.",membership:"LOYALTY MEMBERSHIP",tagline:"A LITTLE REWARD FOR EVERY VISIT",logout:"تسجيل الخروج",reward:"YOUR REWARD",request:"طلب ختم بعد الشراء",review:"طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.",footer:"شكراً لأنك جزء من رحلتنا الطازجة 💚",coffee:"عصائر طازجة وقهوة",welcome:"أهلاً بعودتك، ",friend:"صديقنا العزيز",minimum:"الحد الأدنى للشراء للحصول على الختم: ",currency:" ل.ل. — تتم مراجعة كل طلب من الإدارة.",noRequests:"ما عندك طلبات أختام حالياً.",pending:"طلبك قيد المراجعة.",approved:"تمت الموافقة على آخر طلب وإضافة ختم.",rejected:"لم تتم الموافقة على آخر طلب. يمكنك تقديم طلب جديد الآن بعد التأكد من الشراء.",expired:"انتهت مهلة الانتظار. يمكنك تقديم طلب جديد بعد الشراء.",wait:"يمكنك الطلب بعد ",waitStatus:"تم تسجيل آخر طلب. يمكنك تقديم طلب جديد بعد ",waitMore:"يمكنك تقديم طلب ختم جديد بعد انتهاء مهلة الانتظار: ",requestSent:"وصل طلبك! رح يراجعه فريق BS Fresh Juices. يمكنك تقديم طلب جديد بعد 30 دقيقة.",already:"عندك طلب ختم قيد المراجعة بالفعل.",requestButton:"طلب ختم بعد الشراء",sendProgress:"عم نرسل رمز التحقق...",verifyProgress:"عم نتحقق من الرمز...",sent:"تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.",invalidName:"اكتب اسمك الكامل أولاً.",invalidEmail:"أدخل بريداً إلكترونياً صحيحاً.",missingCode:"أدخل رمز التحقق.",badCode:"الرمز غير صحيح أو انتهت صلاحيته: ",sendError:"تعذّر إرسال الرمز: ",verifyError:"تعذّر التحقق من الرمز: ",connection:"الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.",dbError:"إعدادات الاتصال بقاعدة البيانات غير موجودة.",activateError:"تعذّر تفعيل البطاقة: ",inactive:"هذه البطاقة موقوفة حالياً. تواصل مع إدارة المحل.",success:"تم صرف مكافأتك بنجاح!",thanks:"شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚"},
+ en:{switch:"العربية",authTitle:"Your Loyalty Card",authIntro:"Sign in with your email and we'll send you a verification code. No phone number required.",fullName:"Full name",namePlaceholder:"Enter your full name",email:"Email address",send:"Send verification code",codeLabel:"Verification code sent to your email",codePlaceholder:"Enter your code",verify:"Verify and sign in",changeEmail:"Change email",start:"Enter your email to get started.",membership:"LOYALTY MEMBERSHIP",tagline:"A LITTLE REWARD FOR EVERY VISIT",logout:"Sign out",reward:"YOUR REWARD",request:"Request a stamp after purchase",review:"Stamp requests are reviewed and approved by the BS Fresh Juices team; they are not added automatically.",footer:"THANK YOU FOR BEING PART OF BS",coffee:"FRESH JUICES & COFFEE",welcome:"Welcome back, ",friend:"friend",minimum:"Minimum purchase for a stamp: ",currency:" LBP — each request is reviewed by our team.",noRequests:"You don't have any stamp requests yet.",pending:"Your request is under review.",approved:"Your latest request was approved and a stamp was added.",rejected:"Your latest request was not approved. You can submit a new request after your next purchase.",expired:"Your waiting period has ended. You can submit a new request after your next purchase.",wait:"You can request again in ",waitStatus:"Your last request was recorded. You can submit another in ",waitMore:"You can submit another stamp request after: ",requestSent:"Your request has been received! The BS Fresh Juices team will review it. You can request another stamp in 30 minutes.",already:"You already have a stamp request under review.",requestButton:"Request a stamp after purchase",sendProgress:"Sending verification code...",verifyProgress:"Verifying your code...",sent:"The code has been sent. Check your inbox and spam folder.",invalidName:"Please enter your full name first.",invalidEmail:"Please enter a valid email address.",missingCode:"Please enter your verification code.",badCode:"The code is invalid or has expired: ",sendError:"Couldn't send the code: ",verifyError:"Couldn't verify the code: ",connection:"Database connection isn't ready. Refresh the page and try again.",dbError:"Database connection settings are missing.",activateError:"Couldn't activate your card: ",inactive:"This card is currently inactive. Please contact the shop.",success:"Your reward has been redeemed successfully!",thanks:"Thank you for choosing BS Fresh Juices. We hope you enjoyed your free drink. We look forward to your next visit! 💚"}
+};
+let pageLang="ar";
+function tr(key){return translations[pageLang][key]||translations.ar[key]||key;}
+function applyPageLanguage(){
+ const en=pageLang==="en";
+ document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";
+ $("language").textContent=tr("switch");
+ $("authCard").querySelector("h2").textContent=tr("authTitle");
+ $("authCard").querySelector(".muted").textContent=tr("authIntro");
+ $("fullName").previousElementSibling.textContent=tr("fullName");$("fullName").placeholder=tr("namePlaceholder");
+ $("email").previousElementSibling.textContent=tr("email");
+ $("sendCode").textContent=tr("send");$("code").previousElementSibling.textContent=tr("codeLabel");$("code").placeholder=tr("codePlaceholder");
+ $("verifyCode").textContent=tr("verify");$("backEmail").textContent=tr("changeEmail");
+ $("authStatus").textContent=tr("start");
+ $(".membership-heading h2").textContent=tr("membership");$(".membership-heading .sub-eyebrow").textContent=tr("tagline");
+ $("signOut").textContent=tr("logout");$(".reward-kicker").textContent=tr("reward");
+ $("requestStamp").textContent=tr("requestButton");
+ $("requestStamp").nextElementSibling.textContent=tr("review");
+ $(".coffee-juice span:last-child").textContent=tr("coffee");
+ $("loyaltyCard").style.direction=en?"ltr":"rtl";
+}
+$("language").addEventListener("click",()=>{pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage();if(customer&&settings)renderCard();});
+let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
@@ -155,26 +195,26 @@ function setup(){
 }
 $("sendCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),fullName=$("fullName").value.trim();
- if(fullName.length<2){status("اكتب اسمك الكامل أولاً.");return;}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status("أدخل بريداً إلكترونياً صحيحاً.");return;}
+ if(fullName.length<2){status(tr("invalidName"));return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status(tr("invalidEmail"));return;}
  pendingFullName=fullName;
- if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
- $("sendCode").disabled=true;status("عم نرسل رمز التحقق...");
+ if(!sb){status(tr("connection"));return;}
+ $("sendCode").disabled=true;status(tr("sendProgress"));
  try{
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
   if(error){status("تعذّر إرسال الرمز: "+error.message);return;}
-  $("emailStep").hidden=true;$("codeStep").hidden=false;status("تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.");
+  $("emailStep").hidden=true;$("codeStep").hidden=false;status(tr("sent"));
  }catch(e){status("تعذّر الاتصال لإرسال الرمز: "+(e.message||e));}
  finally{$("sendCode").disabled=false;}
 };
 $("verifyCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("code").value.trim();
- if(!token){status("أدخل رمز التحقق.");return;}
+ if(!token){status(tr("missingCode"));return;}
  if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
- $("verifyCode").disabled=true;status("عم نتحقق من الرمز...");
+ $("verifyCode").disabled=true;status(tr("verifyProgress"));
  try{
   const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
-  if(error){status("الرمز غير صحيح أو انتهت صلاحيته: "+error.message);return;}
+  if(error){status(tr("badCode")+error.message);return;}
   await loadCard(pendingFullName);
  }catch(e){status("تعذّر التحقق من الرمز: "+(e.message||e));}
  finally{$("verifyCode").disabled=false;}
@@ -192,7 +232,7 @@ async function loadCard(fullName=null){
  ]);
  if(p.error||s.error){$("authCard").hidden=false;status((p.error||s.error).message);return;}
  customer=p.data;settings=s.data;
- $("loyaltyCard").hidden=false;$("customerName").textContent="أهلاً بعودتك، "+(customer.full_name||"صديقنا العزيز");
+ $("loyaltyCard").hidden=false;$("customerName").textContent=tr("welcome")+(customer.full_name||tr("friend"));
  renderCard();
 }
 function formatWait(ms){
@@ -202,7 +242,7 @@ function formatWait(ms){
 function updateRequestButton(){
  const remaining=Math.max(0,cooldownUntil-Date.now()),cooling=remaining>0;
  $("requestStamp").disabled=pending||cooling||!settings?.is_active;
- $("requestStamp").textContent=pending?"لديك طلب قيد المراجعة":cooling?"يمكنك الطلب بعد "+formatWait(remaining):"طلب ختم بعد الشراء";
+ $("requestStamp").textContent=pending?tr("pending"):cooling?tr("wait")+formatWait(remaining):tr("requestButton");
 }
 function startCooldownTicker(){
  if(cooldownTicker)clearInterval(cooldownTicker);
@@ -216,7 +256,7 @@ function startCooldownTicker(){
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="Reward">✦</div>`;
- $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
+ $("reward").textContent=(pageLang==="ar"?(settings.reward_name_ar||"مشروب مجاني"):(settings.reward_name_en||"Free drink"))+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).in("event_type",["request_approved","manual_add"]).order("created_at",{ascending:false}).limit(1)
@@ -229,14 +269,14 @@ async function renderCard(){
  }
  const minimum=Number(settings.min_purchase_lbp||0);
  $("minimumPurchase").hidden=minimum<=0;
- $("minimumPurchase").textContent=minimum>0?"الحد الأدنى للشراء للحصول على الختم: "+new Intl.NumberFormat("en-US").format(minimum)+" ل.ل. — تتم مراجعة كل طلب من الإدارة.":"";
+ $("minimumPurchase").textContent=minimum>0?tr("minimum")+new Intl.NumberFormat("en-US").format(minimum)+tr("currency"):"";
  const {data,error}=await sb.from("loyalty_stamp_requests").select("id,status,requested_at").eq("customer_id",customer.id).order("requested_at",{ascending:false}).limit(1);
  if(error){status(error.message,"cardStatus");return;}
  pending=data.some(x=>x.status==="pending");
  const latest=data[0];
  cooldownUntil=latest?.requested_at?Date.parse(latest.requested_at)+REQUEST_COOLDOWN_MS:0;
  const remaining=Math.max(0,cooldownUntil-Date.now());
- status(pending?"طلبك قيد المراجعة.":remaining>0?"تم تسجيل آخر طلب. يمكنك تقديم طلب جديد بعد "+formatWait(remaining)+".":latest?.status==="approved"?"تمت الموافقة على آخر طلب وإضافة ختم.":latest?.status==="rejected"?"لم تتم الموافقة على آخر طلب. يمكنك تقديم طلب جديد الآن بعد التأكد من الشراء.":latest?"انتهت مهلة الانتظار. يمكنك تقديم طلب جديد بعد الشراء.":"ما عندك طلبات أختام حالياً.","cardStatus");
+ status(pending?tr("pending"):remaining>0?tr("waitStatus")+formatWait(remaining)+".":latest?.status==="approved"?tr("approved"):latest?.status==="rejected"?tr("rejected"):latest?tr("expired"):tr("noRequests"),"cardStatus");
  updateRequestButton();
  startCooldownTicker();
 }
@@ -244,12 +284,13 @@ $("requestStamp").onclick=async()=>{
  $("requestStamp").disabled=true;
  try{
   const {error}=await sb.from("loyalty_stamp_requests").insert({customer_id:customer.id,status:"pending"});
-  if(error){status(error.code==="23505"?"عندك طلب ختم قيد المراجعة بالفعل.":error.message,"cardStatus");await renderCard();return;}
-  status("وصل طلبك! رح يراجعه فريق BS Fresh Juices. يمكنك تقديم طلب جديد بعد 30 دقيقة.","cardStatus");await renderCard();
+  if(error){status(error.code==="23505"?tr("already"):error.message,"cardStatus");await renderCard();return;}
+  status(tr("requestSent"),"cardStatus");await renderCard();
  }catch(e){status((e.message||"تعذّر إرسال طلب الختم.")+" إذا كنت قد أرسلت طلباً مؤخراً، انتظر انتهاء مهلة الـ30 دقيقة.","cardStatus");await renderCard();}
  finally{updateRequestButton();}
 };
 $("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
+applyPageLanguage();
 setup();
 </script>
 </body></html>
