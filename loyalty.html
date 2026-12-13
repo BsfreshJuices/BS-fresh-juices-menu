@@ -68,7 +68,7 @@ $("sendCode").onclick=async()=>{
  if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
  $("sendCode").disabled=true;status("عم نرسل رمز التحقق...");
  try{
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
   if(error){status("تعذّر إرسال الرمز: "+error.message);return;}
   $("emailStep").hidden=true;$("codeStep").hidden=false;status("تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.");
  }catch(e){status("تعذّر الاتصال لإرسال الرمز: "+(e.message||e));}
