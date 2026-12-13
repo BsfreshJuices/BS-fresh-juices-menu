@@ -194,7 +194,8 @@ function applyPageLanguage(previousLang=pageLang){
  $("signOut").textContent=en?"Sign out":"تسجيل الخروج";document.querySelector(".reward-kicker").textContent=en?"YOUR REWARD":"مكافأتك";
  $("requestStamp").textContent=tr("requestButton");$("requestReviewText").textContent=tr("review");
  $("coffeeJuiceText").textContent=tr("coffee");
- $("loyaltyFooter").textContent=tr("footer");\n $("menuHomeLink").textContent=en?"Back to Main Menu":"العودة إلى القائمة الرئيسية";
+ $("loyaltyFooter").textContent=tr("footer");
+ $("menuHomeLink").textContent=en?"Back to Main Menu":"العودة إلى القائمة الرئيسية";
  if(customer)$("customerName").textContent=(en?"Welcome back, ":"أهلاً بعودتك، ")+(customer.full_name||(en?"friend":"صديقنا العزيز"));
  const historyTitle=$("rewardHistory").querySelector("h3");if(historyTitle)historyTitle.textContent=en?"Reward history":"سجل المكافآت";
  const rewardStamp=$("stamps").querySelector(".reward-stamp");if(rewardStamp)rewardStamp.setAttribute("aria-label",en?"Reward":"مكافأة");
