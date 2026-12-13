@@ -155,10 +155,9 @@ html[dir="ltr"] .coffee-juice{direction:ltr}
 <p class="muted">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p><div class="coffee-juice"><span>🍊</span><span>🍓</span><span>🥭</span><span>☕</span><span>عصائر طازجة وقهوة</span></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const $=id=>document.getElementById(id);
 
 const translations={
@@ -192,9 +191,9 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function setup(){
  const supabaseUrl=window.BS_SUPABASE_URL||"https://pvtrazdfwczahzvkakbi.supabase.co";
  const supabaseKey=window.BS_SUPABASE_ANON_KEY||"sb_publishable_v8F571fXgbfKqmLm9RcuVg_1hjORwkU";
- if(!window.supabase||typeof window.supabase.createClient!=="function"){status(pageLang==="ar"?"تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت ثم حدّث الصفحة.":"Could not load the connection library. Check your internet and refresh.");return;}
+ if(typeof createClient!=="function"){status(pageLang==="ar"?"تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت ثم حدّث الصفحة.":"Could not load the connection library. Check your internet and refresh.");return;}
  try{
-  sb=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
+  sb=createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
   sb.auth.getSession().then(({data,error})=>{if(error)status(tr("connection"));else if(data.session)loadCard();}).catch(()=>status(tr("connection")));
  }catch(error){console.error("Supabase initialization failed",error);sb=null;status((pageLang==="ar"?"فشل تهيئة الاتصال: ":"Connection setup failed: ")+(error.message||error));}
 }
