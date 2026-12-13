@@ -4,7 +4,7 @@ const words={
  ar:{switch:"English",loyalty:"بطاقة الولاء",heading:"استكشف قائمتنا",description:"خيارات مختارة بعناية لتجد ما يناسب ذوقك.",categoryTitle:"الأقسام",heroTitle:"نكهات تستحق التجربة",heroText:"مجموعة من المشروبات والنكهات المحضّرة بعناية لتختار ما تحب.",back:"العودة إلى الأقسام →",empty:"قائمتنا قيد التجهيز. زورونا قريباً.",error:"تعذّر تحميل القائمة حالياً. حاولوا مرة أخرى لاحقاً.",soon:"قريباً",days:"ي",hours:"س",minutes:"د",seconds:"ث"}
 };
 const USD_TO_LBP=90000;
-let lang="en",client=null,allProducts=[],currentCategory=null,cats=[];
+let lang="en",client=null,allProducts=[],currentCategory=null,cats=[],loyaltyVisible=true;
 function formatPrice(value,exactLbp){const usd=Number(value);if(!Number.isFinite(usd))return "";const lbp=exactLbp!==null&&exactLbp!==undefined?Number(exactLbp):Math.round(usd*USD_TO_LBP);const displayUsd=(lbp/USD_TO_LBP).toFixed(2);return '<div class="price"><span class="price-lbp">' + new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(lbp) + (lang==="ar"?" ل.ل.":" LBP") + '</span><span class="price-usd">$' + displayUsd + '</span></div>';}
 function tr(en,ar){return lang==="ar"?(ar||en):(en||ar);}
 function publicImage(path){
@@ -12,7 +12,7 @@ function publicImage(path){
  return client.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
 }
 function renderCategories(){
- currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").style.display="inline-flex";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
+ currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").style.display=loyaltyVisible?"inline-flex":"none";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
  $("homeHero").hidden=false;$("categoryTitle").hidden=false;
  $("heading").textContent=words[lang].heading;$("description").textContent=words[lang].description;
  $("heroTitle").textContent=words[lang].heroTitle;$("heroText").textContent=words[lang].heroText;
@@ -47,8 +47,9 @@ function renderProducts(id){
  if(!items.length){$("content").innerHTML='<div class="notice">'+words[lang].empty+'</div>';return;}
  $("content").innerHTML='<div class="products">'+items.map(p=>{
  const image=publicImage(p.image_path);
+ const badges=(p.is_bestseller?'<span class="product-badge bestseller">'+tr("Bestseller","الأكثر طلباً")+'</span>':"")+(p.badge_type==="new"?'<span class="product-badge new">'+tr("New","جديد")+'</span>':p.badge_type==="signature"?'<span class="product-badge signature">'+tr("Signature","اختيارنا المميز")+'</span>':"");
  return '<article class="product">'+(image?'<img loading="lazy" src="'+escapeAttr(image)+'" alt="'+escapeAttr(tr(p.name_en,p.name_ar))+'">':'')+
- '<div class="info"><h3>'+escapeHtml(tr(p.name_en,p.name_ar))+'</h3>'+
+ '<div class="info"><div class="product-badges">'+badges+'</div><h3>'+escapeHtml(tr(p.name_en,p.name_ar))+'</h3>'+
  ((tr(p.description_en,p.description_ar))?'<p>'+escapeHtml(tr(p.description_en,p.description_ar))+'</p>':'')+
  (p.price!==null&&p.price!==undefined?formatPrice(p.price,p.price_lbp):'')+
  '</div></article>';
@@ -56,6 +57,22 @@ function renderProducts(id){
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(v){return escapeHtml(v);}
+function renderContact(s){
+ const section=$("contactSection"),details=$("contactDetails");
+ if(!section||!details)return;
+ const phone=String(s.contact_phone||"").trim(),whatsapp=String(s.contact_whatsapp||"").trim(),instagram=String(s.contact_instagram||"").trim(),address=tr(s.contact_address_en,s.contact_address_ar);
+ const phoneHref=phone.replace(/[^+\\d]/g,"");
+ const waDigits=whatsapp.replace(/\\D/g,"");
+ let ig=instagram.replace(/^@/,"").trim();
+ const match=ig.match(/^(?:https?:\\/\\/(?:www\\.)?instagram\\.com\\/)?([A-Za-z0-9._]+)\\/?$/i);ig=match?match[1]:"";
+ const rows=[];
+ if(phone&&phoneHref)rows.push('<a href="tel:'+escapeAttr(phoneHref)+'">'+escapeHtml(tr("Call: ","اتصال: ")+phone)+'</a>');
+ if(waDigits)rows.push('<a href="https://wa.me/'+escapeAttr(waDigits)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>');
+ if(ig)rows.push('<a href="https://www.instagram.com/'+escapeAttr(ig)+'/" target="_blank" rel="noopener noreferrer">Instagram</a>');
+ if(address)rows.push('<span>'+escapeHtml(address)+'</span>');
+ if(!rows.length){section.hidden=true;details.innerHTML="";return;}
+ section.hidden=false;details.innerHTML=rows.join("");
+}
 function applyLanguage(){
  const t=words[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("language").textContent=t.switch;$("loyaltyLink").textContent=t.loyalty;$("description").textContent=t.description;$("back").textContent=t.back;
@@ -74,7 +91,7 @@ async function start(){
    client.from("products").select("*").eq("is_active",true).order("sort_order").order("created_at")
   ]);
   if(settings.error)throw settings.error;if(categories.error)throw categories.error;if(products.error)throw products.error;
-  if(settings.data){const s=settings.data;$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
+  if(settings.data){const s=settings.data;loyaltyVisible=s.loyalty_visible!==false;renderContact(s);$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
   cats=categories.data||[];allProducts=products.data||[];applyLanguage();
  }catch(err){console.error(err);$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';}
 }
