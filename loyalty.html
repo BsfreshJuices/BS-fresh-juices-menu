@@ -33,6 +33,48 @@ button{border:0;border-radius:10px;background:linear-gradient(135deg,#164b32,#28
 .coffee-juice span:last-child{font-size:11px;letter-spacing:1px}
 #loyaltyCard:after{content:"شكراً لأنك جزء من رحلتنا الطازجة 💚";display:block;text-align:center;padding:14px;color:#45603d;font:italic 15px Georgia,serif}
 @media(max-width:420px){main{padding-left:9px;padding-right:9px}.card{padding:17px}#loyaltyCard>.row{padding:17px}#customerName{padding-top:14px}}
+
+/* Layout corrections: true circular stamp tiles and proper card header */
+#loyaltyCard>.row{
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;
+ align-items:center!important;gap:12px!important;width:100%;
+}
+#loyaltyCard>.row h2{flex:1;min-width:0}
+#loyaltyCard>.row button{flex:0 0 auto}
+#stamps.stamp-grid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-flow:row;
+ width:min(100%,390px)!important;
+ max-width:390px!important;
+ margin:18px auto 22px!important;
+ gap:clamp(10px,3vw,16px)!important;
+ align-items:stretch!important;
+ justify-items:stretch!important;
+}
+#stamps.stamp-grid .stamp{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ position:relative!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:1 / 1!important;
+ border-radius:50%!important;
+ padding:0!important;
+ line-height:1!important;
+ overflow:hidden;
+}
+#stamps.stamp-grid .stamp::before{flex:none}
+#customerName{display:block;text-align:right!important;direction:rtl!important}
+.coffee-juice{flex-wrap:wrap}
+@media(max-width:420px){
+ #stamps.stamp-grid{width:min(100%,330px)!important;gap:9px!important}
+ #stamps.stamp-grid .stamp{aspect-ratio:1/1!important}
+}
+
 </style>
 </head>
 <body>
