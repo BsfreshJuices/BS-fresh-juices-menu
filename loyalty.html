@@ -189,8 +189,8 @@ function applyPageLanguage(previousLang=pageLang){
  $("sendCode").textContent=tr("send");$("code").previousElementSibling.textContent=tr("codeLabel");$("code").placeholder=tr("codePlaceholder");
  $("verifyCode").textContent=tr("verify");$("backEmail").textContent=tr("changeEmail");
  localizeStatus($("authStatus"));localizeStatus($("cardStatus"));
- $(".membership-heading h2").textContent=en?"LOYALTY MEMBERSHIP":"بطاقة العضوية";$(".membership-heading .sub-eyebrow").textContent=en?"A LITTLE REWARD FOR EVERY VISIT":"مكافأة صغيرة مع كل زيارة";
- $("signOut").textContent=en?"Sign out":"تسجيل الخروج";$(".reward-kicker").textContent=en?"YOUR REWARD":"مكافأتك";
+ document.querySelector(".membership-heading h2").textContent=en?"LOYALTY MEMBERSHIP":"بطاقة العضوية";document.querySelector(".membership-heading .sub-eyebrow").textContent=en?"A LITTLE REWARD FOR EVERY VISIT":"مكافأة صغيرة مع كل زيارة";
+ $("signOut").textContent=en?"Sign out":"تسجيل الخروج";document.querySelector(".reward-kicker").textContent=en?"YOUR REWARD":"مكافأتك";
  $("requestStamp").textContent=tr("requestButton");$("requestReviewText").textContent=tr("review");
  $("coffeeJuiceText").textContent=tr("coffee");
  $("loyaltyFooter").textContent=tr("footer");
