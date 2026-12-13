@@ -75,10 +75,45 @@ button{border:0;border-radius:10px;background:linear-gradient(135deg,#164b32,#28
  #stamps.stamp-grid .stamp{aspect-ratio:1/1!important}
 }
 
+
+/* Premium loyalty membership visual refresh */
+body{background:radial-gradient(ellipse at 15% 8%,#dce6c9 0%,transparent 28%),linear-gradient(145deg,#102f24 0%,#315c3c 52%,#102d22 100%);font-family:Arial,sans-serif}
+header{padding:34px 14px 68px;background:linear-gradient(125deg,#09281e,#16452f 58%,#244f34);border-bottom:1px solid #b99a62}
+header h1{font:600 clamp(27px,6vw,38px) Georgia,serif;letter-spacing:2.8px;color:#f8f0dc}
+header p{font-size:10px;letter-spacing:2.5px;color:#d8c69c}
+#loyaltyCard{background:linear-gradient(145deg,#fffaf0,#f0e5ce);border:1px solid #d5bd8c;border-radius:22px;box-shadow:0 22px 55px #061a125e}
+#loyaltyCard>.row{background:linear-gradient(115deg,#092b20,#174832 70%,#20533a);padding:23px 22px 21px;border-bottom:1px solid #b99a62;min-height:112px}
+.membership-heading{display:flex;flex-direction:column;gap:5px;min-width:0}
+.membership-heading .eyebrow{font-size:9px;letter-spacing:3px;color:#d8bc7d;font-weight:bold}
+#loyaltyCard>.row h2{font:600 clamp(17px,4vw,23px) Georgia,serif;letter-spacing:1.2px;color:#fff5df;white-space:nowrap}
+.membership-heading .sub-eyebrow{font-size:8px;letter-spacing:1.2px;color:#d5ddce}
+#loyaltyCard>.row button{font-size:11px;padding:9px 11px;background:#f1e7d2;color:#214532;border:1px solid #d4bd8b}
+#customerName{padding:20px 24px 5px;color:#24432e;font-size:19px}
+#stamps.stamp-grid{width:min(100%,370px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:20px auto 22px!important}
+#stamps .stamp{aspect-ratio:1/1!important;width:100%!important;height:auto!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-family:Georgia,serif;font-size:25px;background:radial-gradient(circle at 35% 25%,#fffef9,#eee1c5);border:1px solid #cbb27e;color:#9b865e;box-shadow:inset 0 2px 5px #fff,0 4px 10px #5b482019}
+#stamps .stamp.filled{background:radial-gradient(circle at 35% 25%,#75a45e,#245a38 78%);border:2px solid #d5b977;color:#fff8e7;box-shadow:0 0 0 3px #eadfc8,0 5px 12px #163b2940}
+.reward-panel{display:flex;align-items:center;gap:14px;margin:0 20px 17px;padding:14px 17px;border:1px solid #d7c294;border-radius:15px;background:linear-gradient(115deg,#f8efd9,#fffaf0);box-shadow:inset 0 1px #fff}
+.reward-mark{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #b89a5e;border-radius:50%;color:#9b7c42;font:26px Georgia,serif;background:#fffaf0}
+.reward-copy{min-width:0}
+.reward-kicker{font-size:9px;letter-spacing:2px;color:#947644;font-weight:bold}
+#reward{border:0;background:none;padding:3px 0 0;text-align:left;color:#23432e;font-size:15px}
+#rewardHistory{margin:0 20px 15px}
+#minimumPurchase,#cardStatus,#requestStamp,.request-note{margin-left:20px;margin-right:20px;width:calc(100% - 40px)}
+#requestStamp{background:linear-gradient(120deg,#123c2a,#2d6841);border:1px solid #b99a62;letter-spacing:.2px}
+#loyaltyCard:after{content:"THANK YOU FOR BEING PART OF BS";font:10px Georgia,serif;letter-spacing:2px;color:#8c774d;padding:19px 12px 20px;border-top:1px solid #e1d4b9;margin-top:18px}
+.coffee-juice{color:#6d654a;font-size:23px}
+@media(max-width:420px){
+ #loyaltyCard>.row{padding:18px 14px;gap:8px}
+ #loyaltyCard>.row h2{font-size:16px;letter-spacing:.5px}
+ #loyaltyCard>.row button{font-size:10px;padding:8px}
+ #stamps.stamp-grid{width:min(100%,320px)!important;gap:10px!important}
+ #customerName{padding-left:18px;padding-right:18px}
+}
+
 </style>
 </head>
 <body>
-<header><h1>BS</h1><p>FRESH JUICES · COFFEE & FRESH DRINKS</p></header>
+<header><h1>BS FRESH JUICES</h1><p>JUICES · COFFEE · FRESH DRINKS</p></header>
 <main>
 <section class="card" id="authCard">
 <h2>بطاقة الولاء الخاصة فيك</h2>
@@ -96,10 +131,10 @@ button{border:0;border-radius:10px;background:linear-gradient(135deg,#164b32,#28
 <div class="status" id="authStatus">أدخل إيميلك للبدء.</div>
 </section>
 <section class="card" id="loyaltyCard" hidden>
-<div class="row"><h2>بطاقتك</h2><button class="secondary" id="signOut" style="width:auto;margin:0">تسجيل الخروج</button></div>
+<div class="row"><div class="membership-heading"><span class="eyebrow">BS FRESH JUICES</span><h2>LOYALTY MEMBERSHIP</h2><span class="sub-eyebrow">A LITTLE REWARD FOR EVERY VISIT</span></div><button class="secondary" id="signOut" style="width:auto;margin:0">تسجيل الخروج</button></div>
 <p id="customerName"></p>
 <div class="stamp-grid" id="stamps"></div>
-<div class="reward" id="reward"></div>
+<div class="reward-panel"><div class="reward-mark" aria-hidden="true">✦</div><div class="reward-copy"><span class="reward-kicker">YOUR REWARD</span><div class="reward" id="reward"></div></div></div>
 <div class="reward-history" id="rewardHistory" hidden><h3>سجل المكافآت</h3><div id="rewardHistoryItems"></div></div>
 <p class="muted" id="minimumPurchase" hidden></p>
 <div class="status" id="cardStatus"></div>
@@ -180,7 +215,7 @@ function startCooldownTicker(){
 }
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
- $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":(i===required-1?"♕":i+1)}</div>`).join("");
+ $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="Reward">✦</div>`;
  $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
