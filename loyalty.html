@@ -189,9 +189,13 @@ let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTi
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
- if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){status("إعدادات الاتصال بقاعدة البيانات غير موجودة.");return;}
- sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
- sb.auth.getSession().then(({data})=>{if(data.session)loadCard();});
+ const supabaseUrl=window.BS_SUPABASE_URL||"https://pvtrazdfwczahzvkakbi.supabase.co";
+ const supabaseKey=window.BS_SUPABASE_ANON_KEY||"sb_publishable_v8F571fXgbfKqmLm9RcuVg_1hjORwkU";
+ if(!window.supabase){status(tr("connection"));return;}
+ try{
+  sb=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
+  sb.auth.getSession().then(({data,error})=>{if(error)status(tr("connection"));else if(data.session)loadCard();}).catch(()=>status(tr("connection")));
+ }catch(error){console.error("Supabase initialization failed",error);sb=null;status(tr("connection"));}
 }
 $("sendCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),fullName=$("fullName").value.trim();
