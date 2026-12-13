@@ -19,7 +19,7 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 [hidden]{display:none!important}.stamp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
 .stamp{aspect-ratio:1;border:1.5px dashed #c5d1c5;border-radius:50%;display:grid;place-items:center;color:#7d897f;font-size:22px;background:#fafbf8}
 .stamp.filled{background:#e8f0e8;border:1px solid #b6c9b7;color:var(--g)}
-.reward{background:#f7f0e4;border-radius:10px;padding:13px;color:#674b2c;text-align:center;font-weight:700}
+.reward{background:#f7f0e4;border-radius:10px;padding:13px;color:#674b2c;text-align:center;font-weight:700}.reward-history{margin-top:14px;border:1px solid #dce9dc;background:#f4f8f2;border-radius:12px;padding:14px}.reward-history h3{margin:0 0 8px;color:var(--g);font-size:15px}.reward-item{padding:10px 0;border-top:1px solid #dce5dc;font-size:13px;line-height:1.6}.reward-item:first-of-type{border-top:0}.reward-date{display:block;color:#758176;font-size:11px;margin-top:3px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 </style>
 </head>
@@ -127,6 +127,12 @@ async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?"filled":"")+'">'+(i<stamps?"✓":(i+1))+'</div>').join("");
  $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
+ const {data:events,error:eventError}=await sb.from("loyalty_stamp_events").select("event_type,delta,created_at,note").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(10);
+ if(eventError){$("rewardHistory").hidden=true;}else{
+  const rewardEvents=(events||[]).filter(e=>e.event_type==="reward_redeemed");
+  $("rewardHistory").hidden=rewardEvents.length===0;
+  $("rewardHistoryItems").innerHTML=rewardEvents.map(e=>'<div class="reward-item"><strong>🎉 تم صرف مكافأتك بنجاح!</strong><br>شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚<span class="reward-date">'+new Date(e.created_at).toLocaleString("ar-LB",{dateStyle:"medium",timeStyle:"short"})+'</span></div>').join("");
+ }
  const minimum=Number(settings.min_purchase_lbp||0);
  $("minimumPurchase").hidden=minimum<=0;
  $("minimumPurchase").textContent=minimum>0?"الحد الأدنى للشراء للحصول على الختم: "+new Intl.NumberFormat("en-US").format(minimum)+" ل.ل. — تتم مراجعة كل طلب من الإدارة.":"";
