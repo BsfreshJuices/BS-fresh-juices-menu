@@ -67,8 +67,8 @@ function renderContact(s){
  const match=ig.match(/^(?:https?:\/\/(?:www\.)?instagram\.com\/)?([A-Za-z0-9._]+)\/?$/i);ig=match?match[1]:"";
  const rows=[];
  if(phone&&phoneHref)rows.push('<a href="tel:'+escapeAttr(phoneHref)+'">'+escapeHtml(tr("Call: ","اتصال: ")+phone)+'</a>');
- if(waDigits)rows.push('<a href="https://wa.me/'+escapeAttr(waDigits)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>');
- if(ig)rows.push('<a href="https://www.instagram.com/'+escapeAttr(ig)+'/" target="_blank" rel="noopener noreferrer">Instagram</a>');
+ if(waDigits)rows.push('<a href="https://wa.me/'+escapeAttr(waDigits)+'" target="_blank" rel="noopener noreferrer">'+tr("WhatsApp","واتساب")+'</a>');
+ if(ig)rows.push('<a href="https://www.instagram.com/'+escapeAttr(ig)+'/" target="_blank" rel="noopener noreferrer">'+tr("Instagram","إنستغرام")+'</a>');
  if(address)rows.push('<span>'+escapeHtml(address)+'</span>');
  if(!rows.length){section.hidden=true;details.innerHTML="";return;}
  section.hidden=false;details.innerHTML=rows.join("");
