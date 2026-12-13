@@ -294,7 +294,9 @@ $("requestStamp").onclick=async()=>{
  finally{updateRequestButton();}
 };
 $("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
-applyPageLanguage();
+// Initialize Supabase before applying optional visual translations.
 setup();
+try { applyPageLanguage(); }
+catch (error) { console.error("Loyalty language rendering failed:", error); }
 </script>
 </body></html>
