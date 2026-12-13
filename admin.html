@@ -157,7 +157,7 @@ function publicImage(path){return path?sb.storage.from("menu-images").getPublicU
 async function uploadImage(file){if(!file)return null;const ext=(file.name.split(".").pop()||"jpg").toLowerCase();const path=user.id+"/"+crypto.randomUUID()+"."+ext;const up=await sb.storage.from("menu-images").upload(path,file,{upsert:false});if(up.error)throw up.error;return path;}
 function setup(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){$("login").style.display="block";say("Supabase configuration is missing.","loginStatus");return;}
- sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY);
+ sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY,{auth:{storageKey:"bsfreshjuices-admin-auth"}});
  sb.auth.getSession().then(({data,error})=>{if(error)say(error.message,"loginStatus");if(data.session)enter(data.session.user);else $("login").style.display="block";});
 }
 async function enter(u){
