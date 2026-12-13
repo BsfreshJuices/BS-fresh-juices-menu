@@ -61,7 +61,7 @@ function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){status("إعدادات الاتصال بقاعدة البيانات غير موجودة.");return;}
- sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY);
+ sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
  sb.auth.getSession().then(({data})=>{if(data.session)loadCard();});
 }
 $("sendCode").onclick=async()=>{
