@@ -153,7 +153,7 @@ html[dir="ltr"] .coffee-juice{direction:ltr}
 <p class="muted" id="minimumPurchase" hidden></p>
 <div class="status" id="cardStatus"></div>
 <button id="requestStamp">طلب ختم بعد الشراء</button>
-<p class="muted">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p><div class="coffee-juice"><span>🍊</span><span>🍓</span><span>🥭</span><span>☕</span><span>عصائر طازجة وقهوة</span></div><p class="loyalty-footer" id="loyaltyFooter">شكراً لأنك جزء من رحلتنا الطازجة 💚</p>
+<p class="muted" id="requestReviewText">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p><div class="coffee-juice"><span>🍊</span><span>🍓</span><span>🥭</span><span>☕</span><span id="coffeeJuiceText">عصائر طازجة وقهوة</span></div><p class="loyalty-footer" id="loyaltyFooter">شكراً لأنك جزء من رحلتنا الطازجة 💚</p>
 </section>
 </main>
 <script src="./supabase-config.js"></script>
@@ -184,8 +184,8 @@ function applyPageLanguage(previousLang=pageLang){
  localizeStatus($("authStatus"));localizeStatus($("cardStatus"));
  $(".membership-heading h2").textContent=tr("membership");$(".membership-heading .sub-eyebrow").textContent=tr("tagline");
  $("signOut").textContent=tr("logout");$(".reward-kicker").textContent=tr("reward");
- $("requestStamp").textContent=tr("requestButton");$("requestStamp").nextElementSibling.textContent=tr("review");
- $(".coffee-juice span:last-child").textContent=tr("coffee");
+ $("requestStamp").textContent=tr("requestButton");$("requestReviewText").textContent=tr("review");
+ $("coffeeJuiceText").textContent=tr("coffee");
  $("loyaltyFooter").textContent=tr("footer");
  if(customer)$("customerName").textContent=tr("welcome")+(customer.full_name||tr("friend"));
  const historyTitle=$("rewardHistory").querySelector("h3");if(historyTitle)historyTitle.textContent=en?"Reward history":"سجل المكافآت";
@@ -268,7 +268,9 @@ function startCooldownTicker(){
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="${pageLang==="ar"?"مكافأة":"Reward"}">✦</div>`;
- $("reward").textContent=(pageLang==="ar"?(settings.reward_name_ar||"مشروب مجاني"):(settings.reward_name_en||"Free drink"))+" · "+stamps+" / "+required;
+ const configuredReward=pageLang==="ar"?(settings.reward_name_ar||"مشروب مجاني"):(settings.reward_name_en||"Free drink");
+ const rewardName=pageLang==="en"&&/[\u0600-\u06FF]/.test(configuredReward)?"Free drink":configuredReward;
+ $("reward").textContent=rewardName+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).in("event_type",["request_approved","manual_add"]).order("created_at",{ascending:false}).limit(1)
