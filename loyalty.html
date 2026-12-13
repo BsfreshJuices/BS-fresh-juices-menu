@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b2d"><title>BS Fresh Juices · Loyalty</title>
+<style>
+:root{--g:#123b2d;--gold:#bd985d;--cream:#fff8e9;--ink:#173b2b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 10%,#dce9bf,transparent 28%),linear-gradient(135deg,#183d2c,#78934b 55%,#173a29);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#0b2d22,#1c5136);color:var(--cream);text-align:center;padding:27px 15px 62px}
+header h1{font: bold 36px Georgia,serif;letter-spacing:2px;margin:0;color:#fff8e9}header p{margin:8px 0 0;color:#e8efdf;font-size:13px}
+main{max-width:650px;margin:-38px auto 0;padding:0 13px 30px;position:relative}
+.card{background:linear-gradient(135deg,#fff9ec,#f3e5c9);border:1px solid #e7d7b7;border-radius:23px;padding:22px;margin-bottom:16px;box-shadow:0 16px 40px #071c1460}
+h2{color:var(--g);font-size:20px;margin:0 0 12px}p{line-height:1.65}label{display:block;font-weight:bold;font-size:13px;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #d7c9a9;border-radius:10px;font:inherit;direction:ltr;text-align:left;background:#fffdf8}
+button{border:0;border-radius:10px;background:linear-gradient(135deg,#164b32,#286b3c);color:#fff;padding:13px 16px;font:inherit;font-weight:bold;cursor:pointer;margin-top:12px;width:100%}button.secondary{background:#e8eddf;color:var(--g)}button:disabled{opacity:.5}
+.muted{font-size:13px;color:#718071}.status{background:#edf2e5;border:1px solid #dce6d4;padding:12px;border-radius:10px;margin-top:13px;font-size:13px;white-space:pre-wrap}
+[hidden]{display:none!important}
+#authCard{max-width:520px;margin:auto}#authCard h2,#authCard>.muted{text-align:center}
+#loyaltyCard{padding:0;overflow:hidden}
+#loyaltyCard>.row{background:linear-gradient(120deg,#0b3325,#174b31);color:#fff6e4;padding:20px 22px;align-items:center}
+#loyaltyCard>.row h2{color:#e8c77f;font:italic 25px Georgia,serif;margin:0}
+#loyaltyCard>.row button{margin:0}
+#customerName{font-size:20px;font-weight:bold;color:#fff8e9;text-align:left;direction:rtl;margin:0;padding:18px 22px 0}
+#stamps{max-width:390px;margin:15px auto 20px;gap:13px}
+.stamp{border:1.5px solid #d8c49a;border-radius:50%;background:radial-gradient(circle,#fffdf6,#f2e4c8);color:#b89a66;box-shadow:inset 0 2px 5px #fff,0 3px 8px #795c2a16;font-size:25px}
+.stamp.filled{background:radial-gradient(circle at 35% 30%,#6aab50,#1d6337 75%);border:2px solid #e0c88e;color:#fff7df;box-shadow:0 0 0 3px #e8d8b7,0 5px 12px #164b3240}
+#reward{background:linear-gradient(110deg,#f2e2bf,#fff8e9);border:1px solid #dfc796;border-radius:13px;padding:15px;color:#5c4828;text-align:center;font-weight:bold}
+#rewardHistory{border:1px solid #cbdcba;background:linear-gradient(110deg,#e4f0d2,#f5f7e8);border-radius:13px;padding:15px;color:#244a2d}
+#rewardHistory h3{color:var(--g);margin:0 0 8px}
+#minimumPurchase,#cardStatus,#requestStamp,.request-note{margin-left:20px;margin-right:20px;width:calc(100% - 40px)}
+#requestStamp{width:calc(100% - 40px)}
+.coffee-juice{display:flex;justify-content:center;align-items:center;gap:12px;padding:15px 8px 0;color:#6a754d;font-size:26px}
+.coffee-juice span:last-child{font-size:11px;letter-spacing:1px}
+#loyaltyCard:after{content:none!important}
+@media(max-width:420px){main{padding-left:9px;padding-right:9px}.card{padding:17px}#loyaltyCard>.row{padding:17px}#customerName{padding-top:14px}}
+
+/* Layout corrections: true circular stamp tiles and proper card header */
+#loyaltyCard>.row{
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;
+ align-items:center!important;gap:12px!important;width:100%;
+}
+#loyaltyCard>.row h2{flex:1;min-width:0}
+#loyaltyCard>.row button{flex:0 0 auto}
+#stamps.stamp-grid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-flow:row;
+ width:min(100%,390px)!important;
+ max-width:390px!important;
+ margin:18px auto 22px!important;
+ gap:clamp(10px,3vw,16px)!important;
+ align-items:stretch!important;
+ justify-items:stretch!important;
+}
+#stamps.stamp-grid .stamp{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ position:relative!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:1 / 1!important;
+ border-radius:50%!important;
+ padding:0!important;
+ line-height:1!important;
+ overflow:hidden;
+}
+#stamps.stamp-grid .stamp::before{flex:none}
+#customerName{display:block;text-align:right!important;direction:rtl!important}
+.coffee-juice{flex-wrap:wrap}
+@media(max-width:420px){
+ #stamps.stamp-grid{width:min(100%,330px)!important;gap:9px!important}
+ #stamps.stamp-grid .stamp{aspect-ratio:1/1!important}
+}
+
+
+/* Premium loyalty membership visual refresh */
+body{background:radial-gradient(ellipse at 15% 8%,#dce6c9 0%,transparent 28%),linear-gradient(145deg,#102f24 0%,#315c3c 52%,#102d22 100%);font-family:Arial,sans-serif}
+header{padding:34px 14px 68px;background:linear-gradient(125deg,#09281e,#16452f 58%,#244f34);border-bottom:1px solid #b99a62}
+header h1{font:600 clamp(27px,6vw,38px) Georgia,serif;letter-spacing:2.8px;color:#f8f0dc}
+header p{font-size:10px;letter-spacing:2.5px;color:#d8c69c}
+#loyaltyCard{background:linear-gradient(145deg,#fffaf0,#f0e5ce);border:1px solid #d5bd8c;border-radius:22px;box-shadow:0 22px 55px #061a125e}
+#loyaltyCard>.row{background:linear-gradient(115deg,#092b20,#174832 70%,#20533a);padding:23px 22px 21px;border-bottom:1px solid #b99a62;min-height:112px}
+.membership-heading{display:flex;flex-direction:column;gap:5px;min-width:0}
+.membership-heading .eyebrow{font-size:9px;letter-spacing:3px;color:#d8bc7d;font-weight:bold}
+#loyaltyCard>.row h2{font:600 clamp(17px,4vw,23px) Georgia,serif;letter-spacing:1.2px;color:#fff5df;white-space:nowrap}
+.membership-heading .sub-eyebrow{font-size:8px;letter-spacing:1.2px;color:#d5ddce}
+#loyaltyCard>.row button{font-size:11px;padding:9px 11px;background:#f1e7d2;color:#214532;border:1px solid #d4bd8b}
+#customerName{padding:20px 24px 5px;color:#24432e;font-size:19px}
+#stamps.stamp-grid{width:min(100%,370px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:20px auto 22px!important}
+#stamps .stamp{aspect-ratio:1/1!important;width:100%!important;height:auto!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-family:Georgia,serif;font-size:25px;background:radial-gradient(circle at 35% 25%,#fffef9,#eee1c5);border:1px solid #cbb27e;color:#9b865e;box-shadow:inset 0 2px 5px #fff,0 4px 10px #5b482019}
+#stamps .stamp.filled{background:radial-gradient(circle at 35% 25%,#75a45e,#245a38 78%);border:2px solid #d5b977;color:#fff8e7;box-shadow:0 0 0 3px #eadfc8,0 5px 12px #163b2940}
+.reward-panel{display:flex;align-items:center;gap:14px;margin:0 20px 17px;padding:14px 17px;border:1px solid #d7c294;border-radius:15px;background:linear-gradient(115deg,#f8efd9,#fffaf0);box-shadow:inset 0 1px #fff}
+.reward-mark{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #b89a5e;border-radius:50%;color:#9b7c42;font:26px Georgia,serif;background:#fffaf0}
+.reward-copy{min-width:0}
+.reward-kicker{font-size:9px;letter-spacing:2px;color:#947644;font-weight:bold}
+#reward{border:0;background:none;padding:3px 0 0;text-align:left;color:#23432e;font-size:15px}
+#rewardHistory{margin:0 20px 15px}
+#minimumPurchase,#cardStatus,#requestStamp,.request-note{margin-left:20px;margin-right:20px;width:calc(100% - 40px)}
+#requestStamp{background:linear-gradient(120deg,#123c2a,#2d6841);border:1px solid #b99a62;letter-spacing:.2px}
+#loyaltyCard:after{content:none!important}
+.loyalty-footer{text-align:center;padding:19px 12px 20px;border-top:1px solid #e1d4b9;margin:18px 0 0;color:#8c774d;font:10px Georgia,serif;letter-spacing:1.5px}
+.coffee-juice{color:#6d654a;font-size:23px}
+@media(max-width:420px){
+ #loyaltyCard>.row{padding:18px 14px;gap:8px}
+ #loyaltyCard>.row h2{font-size:16px;letter-spacing:.5px}
+ #loyaltyCard>.row button{font-size:10px;padding:8px}
+ #stamps.stamp-grid{width:min(100%,320px)!important;gap:10px!important}
+ #customerName{padding-left:18px;padding-right:18px}
+}
+
+
+.loyalty-top{max-width:650px;margin:0 auto 8px;display:flex;justify-content:flex-end;direction:ltr}
+.lang-toggle{width:auto;margin:0;padding:7px 15px;border:1px solid #d8c69c;border-radius:22px;background:transparent;color:#f8f0dc;font-size:12px}
+html[dir="ltr"] body{text-align:left}
+html[dir="ltr"] #customerName{text-align:left!important;direction:ltr!important}
+html[dir="ltr"] #loyaltyCard>.row{direction:ltr}
+html[dir="ltr"] #reward{text-align:left}
+html[dir="ltr"] #authCard{text-align:left}
+html[dir="ltr"] label{text-align:left}
+html[dir="ltr"] input{text-align:left;direction:ltr}
+html[dir="ltr"] #loyaltyCard:after{direction:ltr}
+html[dir="ltr"] .reward-panel{direction:ltr}
+html[dir="ltr"] .coffee-juice{direction:ltr}
+</style>
+</head>
+<body>
+<header><div class="loyalty-top"><button type="button" id="language" class="lang-toggle">English</button></div><h1>BS FRESH JUICES</h1><p>JUICES · COFFEE · FRESH DRINKS</p></header>
+<main>
+<section class="card" id="authCard">
+<h2>بطاقة الولاء الخاصة فيك</h2>
+<p class="muted">سجّل بإيميلك، ورح نبعثلك رمز تحقق على بريدك الإلكتروني. ما في حاجة لرقم هاتف.</p>
+<div id="emailStep">
+<label for="fullName">الاسم الكامل</label><input id="fullName" type="text" autocomplete="name" maxlength="100" placeholder="اكتب اسمك الكامل" required>
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+<button id="sendCode">إرسال رمز التحقق</button>
+</div>
+<div id="codeStep" hidden>
+<label for="code">رمز التحقق المرسل إلى إيميلك</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="أدخل الرمز">
+<button id="verifyCode">تأكيد الرمز والدخول</button>
+<button class="secondary" id="backEmail">تغيير الإيميل</button>
+</div>
+<div class="status" id="authStatus">أدخل إيميلك للبدء.</div>
+</section>
+<section class="card" id="loyaltyCard" hidden>
+<div class="row"><div class="membership-heading"><span class="eyebrow">BS FRESH JUICES</span><h2>LOYALTY MEMBERSHIP</h2><span class="sub-eyebrow">A LITTLE REWARD FOR EVERY VISIT</span></div><button class="secondary" id="signOut" style="width:auto;margin:0">تسجيل الخروج</button></div>
+<p id="customerName"></p>
+<div class="stamp-grid" id="stamps"></div>
+<div class="reward-panel"><div class="reward-mark" aria-hidden="true">✦</div><div class="reward-copy"><span class="reward-kicker">YOUR REWARD</span><div class="reward" id="reward"></div></div></div>
+<div class="reward-history" id="rewardHistory" hidden><h3>سجل المكافآت</h3><div id="rewardHistoryItems"></div></div>
+<p class="muted" id="minimumPurchase" hidden></p>
+<div class="status" id="cardStatus"></div>
+<button id="requestStamp">طلب ختم بعد الشراء</button>
+<p class="muted" id="requestReviewText">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p><div class="coffee-juice"><span>🍊</span><span>🍓</span><span>🥭</span><span>☕</span><span id="coffeeJuiceText">عصائر طازجة وقهوة</span></div><p class="loyalty-footer" id="loyaltyFooter">شكراً لأنك جزء من رحلتنا الطازجة 💚</p>
+</section>
+</main>
+<script src="./supabase-config.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const $=id=>document.getElementById(id);
+
+const translations={
+ ar:{switch:"English",authTitle:"بطاقة الولاء الخاصة فيك",authIntro:"سجّل بإيميلك، ورح نبعثلك رمز تحقق على بريدك الإلكتروني. ما في حاجة لرقم هاتف.",fullName:"الاسم الكامل",namePlaceholder:"اكتب اسمك الكامل",email:"البريد الإلكتروني",send:"إرسال رمز التحقق",codeLabel:"رمز التحقق المرسل إلى إيميلك",codePlaceholder:"أدخل الرمز",verify:"تأكيد الرمز والدخول",changeEmail:"تغيير الإيميل",start:"أدخل إيميلك للبدء.",membership:"بطاقة العضوية",tagline:"مكافأة صغيرة مع كل زيارة",logout:"تسجيل الخروج",reward:"مكافأتك",request:"طلب ختم بعد الشراء",review:"طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.",footer:"شكراً لأنك جزء من رحلتنا الطازجة 💚",coffee:"عصائر طازجة وقهوة",welcome:"أهلاً بعودتك، ",friend:"صديقنا العزيز",minimum:"الحد الأدنى للشراء للحصول على الختم: ",currency:" ل.ل. — تتم مراجعة كل طلب من الإدارة.",noRequests:"ما عندك طلبات أختام حالياً.",pending:"طلبك قيد المراجعة.",approved:"تمت الموافقة على آخر طلب وإضافة ختم.",rejected:"لم تتم الموافقة على آخر طلب. يمكنك تقديم طلب جديد الآن بعد التأكد من الشراء.",expired:"انتهت مهلة الانتظار. يمكنك تقديم طلب جديد بعد الشراء.",wait:"يمكنك الطلب بعد ",waitStatus:"تم تسجيل آخر طلب. يمكنك تقديم طلب جديد بعد ",waitMore:"يمكنك تقديم طلب ختم جديد بعد انتهاء مهلة الانتظار: ",requestSent:"وصل طلبك! رح يراجعه فريق BS Fresh Juices. يمكنك تقديم طلب جديد بعد 30 دقيقة.",already:"عندك طلب ختم قيد المراجعة بالفعل.",requestButton:"طلب ختم بعد الشراء",sendProgress:"عم نرسل رمز التحقق...",verifyProgress:"عم نتحقق من الرمز...",sent:"تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.",invalidName:"اكتب اسمك الكامل أولاً.",invalidEmail:"أدخل بريداً إلكترونياً صحيحاً.",missingCode:"أدخل رمز التحقق.",badCode:"الرمز غير صحيح أو انتهت صلاحيته: ",sendError:"تعذّر إرسال الرمز: ",verifyError:"تعذّر التحقق من الرمز: ",connection:"الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.",dbError:"إعدادات الاتصال بقاعدة البيانات غير موجودة.",activateError:"تعذّر تفعيل البطاقة: ",inactive:"هذه البطاقة موقوفة حالياً. تواصل مع إدارة المحل.",success:"تم صرف مكافأتك بنجاح!",thanks:"شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚",requestError:"تعذّر إرسال طلب الختم: ",requestWaitHint:"إذا كنت قد أرسلت طلباً مؤخراً، انتظر انتهاء مهلة الـ30 دقيقة.",systemError:"حدث خطأ أثناء تحميل البيانات: "},
+ en:{switch:"العربية",authTitle:"Your Loyalty Card",authIntro:"Sign in with your email and we'll send you a verification code. No phone number required.",fullName:"Full name",namePlaceholder:"Enter your full name",email:"Email address",send:"Send verification code",codeLabel:"Verification code sent to your email",codePlaceholder:"Enter your code",verify:"Verify and sign in",changeEmail:"Change email",start:"Enter your email to get started.",membership:"LOYALTY MEMBERSHIP",tagline:"A LITTLE REWARD FOR EVERY VISIT",logout:"Sign out",reward:"YOUR REWARD",request:"Request a stamp after purchase",review:"Stamp requests are reviewed and approved by the BS Fresh Juices team; they are not added automatically.",footer:"THANK YOU FOR BEING PART OF BS",coffee:"FRESH JUICES & COFFEE",welcome:"Welcome back, ",friend:"friend",minimum:"Minimum purchase for a stamp: ",currency:" LBP — each request is reviewed by our team.",noRequests:"You don't have any stamp requests yet.",pending:"Your request is under review.",approved:"Your latest request was approved and a stamp was added.",rejected:"Your latest request was not approved. You can submit a new request after your next purchase.",expired:"Your waiting period has ended. You can submit a new request after your next purchase.",wait:"You can request again in ",waitStatus:"Your last request was recorded. You can submit another in ",waitMore:"You can submit another stamp request after: ",requestSent:"Your request has been received! The BS Fresh Juices team will review it. You can request another stamp in 30 minutes.",already:"You already have a stamp request under review.",requestButton:"Request a stamp after purchase",sendProgress:"Sending verification code...",verifyProgress:"Verifying your code...",sent:"The code has been sent. Check your inbox and spam folder.",invalidName:"Please enter your full name first.",invalidEmail:"Please enter a valid email address.",missingCode:"Please enter your verification code.",badCode:"The code is invalid or has expired: ",sendError:"Couldn't send the code: ",verifyError:"Couldn't verify the code: ",connection:"Database connection isn't ready. Refresh the page and try again.",dbError:"Database connection settings are missing.",activateError:"Couldn't activate your card: ",inactive:"This card is currently inactive. Please contact the shop.",success:"Your reward has been redeemed successfully!",thanks:"Thank you for choosing BS Fresh Juices. We hope you enjoyed your free drink. We look forward to your next visit! 💚",requestError:"Could not submit stamp request: ",requestWaitHint:"If you recently submitted a request, please wait until the 30-minute cooldown ends.",systemError:"A data-loading error occurred: "}
+};
+let pageLang="ar";
+function tr(key){return translations[pageLang][key]||translations.ar[key]||key;}
+function applyPageLanguage(previousLang=pageLang){
+ const en=pageLang==="en";
+ // Apply the three customer-facing labels immediately, before any other
+ // page translation can fail because of an unrelated missing element.
+ $("requestStamp").textContent=en?"Request a stamp after purchase":"طلب ختم بعد الشراء";
+ $("requestReviewText").textContent=en
+  ?"Stamp requests are reviewed and approved by the BS Fresh Juices team; they are not added automatically."
+  :"طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.";
+ $("coffeeJuiceText").textContent=en?"FRESH JUICES & COFFEE":"عصائر طازجة وقهوة";
+ const oldTexts=translations[previousLang]||translations.ar;
+ const localizeStatus=(el)=>{if(!el)return;const value=el.textContent||"";for(const [key,oldText] of Object.entries(oldTexts)){if(value===oldText){el.textContent=tr(key);return;}if(oldText&&value.startsWith(oldText)){el.textContent=tr(key)+value.slice(oldText.length);return;}}};
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+ document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";document.body.dir=en?"ltr":"rtl";document.title=en?"BS Fresh Juices · Loyalty":"BS Fresh Juices · بطاقة الولاء";
+ $("language").textContent=tr("switch");
+ set("header p",en?"JUICES · COFFEE · FRESH DRINKS":"عصائر · قهوة · مشروبات طازجة");
+ $("authCard").querySelector("h2").textContent=tr("authTitle");
+ $("authCard").querySelector(".muted").textContent=tr("authIntro");
+ $("fullName").previousElementSibling.textContent=tr("fullName");$("fullName").placeholder=tr("namePlaceholder");
+ $("email").previousElementSibling.textContent=tr("email");$("email").placeholder="name@example.com";
+ $("sendCode").textContent=tr("send");$("code").previousElementSibling.textContent=tr("codeLabel");$("code").placeholder=tr("codePlaceholder");
+ $("verifyCode").textContent=tr("verify");$("backEmail").textContent=tr("changeEmail");
+ localizeStatus($("authStatus"));localizeStatus($("cardStatus"));
+ document.querySelector(".membership-heading h2").textContent=en?"LOYALTY MEMBERSHIP":"بطاقة العضوية";document.querySelector(".membership-heading .sub-eyebrow").textContent=en?"A LITTLE REWARD FOR EVERY VISIT":"مكافأة صغيرة مع كل زيارة";
+ $("signOut").textContent=en?"Sign out":"تسجيل الخروج";document.querySelector(".reward-kicker").textContent=en?"YOUR REWARD":"مكافأتك";
+ $("requestStamp").textContent=tr("requestButton");$("requestReviewText").textContent=tr("review");
+ $("coffeeJuiceText").textContent=tr("coffee");
+ $("loyaltyFooter").textContent=tr("footer");
+ if(customer)$("customerName").textContent=(en?"Welcome back, ":"أهلاً بعودتك، ")+(customer.full_name||(en?"friend":"صديقنا العزيز"));
+ const historyTitle=$("rewardHistory").querySelector("h3");if(historyTitle)historyTitle.textContent=en?"Reward history":"سجل المكافآت";
+ const rewardStamp=$("stamps").querySelector(".reward-stamp");if(rewardStamp)rewardStamp.setAttribute("aria-label",en?"Reward":"مكافأة");
+ $("loyaltyCard").style.direction=en?"ltr":"rtl";
+}
+$("language").addEventListener("click",()=>{const previousLang=pageLang;pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage(previousLang);if(customer&&settings)renderCard();});
+let sb=null,sbInitError="",customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
+function status(t,id="authStatus"){$(id).textContent=t;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setup(){
+ const supabaseUrl=window.BS_SUPABASE_URL||"https://pvtrazdfwczahzvkakbi.supabase.co";
+ const supabaseKey=window.BS_SUPABASE_ANON_KEY||"sb_publishable_v8F571fXgbfKqmLm9RcuVg_1hjORwkU";
+ if(typeof createClient!=="function"){sbInitError="createClient is unavailable; module import did not provide the function.";status(pageLang==="ar"?"مكتبة Supabase لم تُحمّل بشكل صحيح (createClient غير متاح).":"Supabase library did not load correctly (createClient unavailable).");return;}
+ try{
+  sb=createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
+  sb.auth.getSession().then(({data,error})=>{if(error){console.error("Supabase session check:",error);status((pageLang==="ar"?"فشل فحص الجلسة: ":"Session check failed: ")+(error.message||error));}else if(data.session)loadCard();}).catch(error=>{console.error("Supabase session check:",error);status((pageLang==="ar"?"تعذّر فحص الجلسة: ":"Session check failed: ")+(error.message||error));});
+ }catch(error){console.error("Supabase initialization failed",error);sb=null;sbInitError=(error.name?error.name+": ":"")+(error.message||String(error));status((pageLang==="ar"?"فشل إنشاء عميل Supabase: ":"Supabase client initialization failed: ")+sbInitError);}
+}
+$("sendCode").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase(),fullName=$("fullName").value.trim();
+ if(fullName.length<2){status(tr("invalidName"));return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status(tr("invalidEmail"));return;}
+ pendingFullName=fullName;
+ if(!sb){status((pageLang==="ar"?"تعذّر إنشاء اتصال Supabase: ":"Could not initialize Supabase: ")+(sbInitError||"No initialization error was captured."));return;}
+ $("sendCode").disabled=true;status(tr("sendProgress"));
+ try{
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://bsfreshjuices.github.io/BS-fresh-juices-menu/loyalty.html"}});
+  if(error){status(tr("sendError")+error.message);return;}
+  $("emailStep").hidden=true;$("codeStep").hidden=false;status(tr("sent"));
+ }catch(e){status(tr("sendError")+(e.message||e));}
+ finally{$("sendCode").disabled=false;}
+};
+$("verifyCode").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase(),token=$("code").value.trim();
+ if(!token){status(tr("missingCode"));return;}
+ if(!sb){status(tr("connection"));return;}
+ $("verifyCode").disabled=true;status(tr("verifyProgress"));
+ try{
+  const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
+  if(error){status(tr("badCode")+error.message);return;}
+  await loadCard(pendingFullName);
+ }catch(e){status(tr("verifyError")+(e.message||e));}
+ finally{$("verifyCode").disabled=false;}
+};
+$("backEmail").onclick=()=>{$("emailStep").hidden=false;$("codeStep").hidden=true;status(pageLang==="ar"?"أدخل الإيميل الصحيح.":"Enter the correct email address.");};
+async function loadCard(fullName=null){
+ $("authCard").hidden=true;
+ const reg=await sb.rpc("loyalty_register_customer",{p_full_name:fullName});
+ if(reg.error){$("authCard").hidden=false;status(tr("activateError")+reg.error.message);return;}
+ customer=reg.data;
+ if(!customer.is_active){$("authCard").hidden=false;status(tr("inactive"));return;}
+ const [p,s]=await Promise.all([
+  sb.from("loyalty_customers").select("id,email,full_name,stamps,is_active").eq("id",customer.id).single(),
+  sb.from("loyalty_settings").select("*").eq("id",1).single()
+ ]);
+ if(p.error||s.error){$("authCard").hidden=false;status(tr("systemError")+(p.error||s.error).message);return;}
+ customer=p.data;settings=s.data;
+ $("loyaltyCard").hidden=false;$("customerName").textContent=tr("welcome")+(customer.full_name||tr("friend"));
+ renderCard();
+}
+function formatWait(ms){
+ const total=Math.max(0,Math.ceil(ms/1000)),minutes=Math.floor(total/60),seconds=total%60;
+ return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+function updateRequestButton(){
+ const remaining=Math.max(0,cooldownUntil-Date.now()),cooling=remaining>0;
+ $("requestStamp").disabled=pending||cooling||!settings?.is_active;
+ $("requestStamp").textContent=pending?tr("pending"):cooling?tr("wait")+formatWait(remaining):tr("requestButton");
+}
+function startCooldownTicker(){
+ if(cooldownTicker)clearInterval(cooldownTicker);
+ cooldownTicker=setInterval(()=>{
+  if(!customer||$("loyaltyCard").hidden)return;
+  updateRequestButton();
+  const remaining=cooldownUntil-Date.now();
+  if(!pending&&remaining>0)status(tr("waitMore")+formatWait(remaining),"cardStatus");
+ },1000);
+}
+async function renderCard(){
+ const required=settings.stamps_required,stamps=customer.stamps;
+ $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="${pageLang==="ar"?"مكافأة":"Reward"}">✦</div>`;
+ const rewardName=pageLang==="en"?"Free drink":(settings.reward_name_ar||"مشروب مجاني");
+ $("reward").textContent=rewardName+" · "+stamps+" / "+required;
+ const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
+  sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
+  sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).in("event_type",["request_approved","manual_add"]).order("created_at",{ascending:false}).limit(1)
+ ]);
+ if(rewardError||stampError){$("rewardHistory").hidden=true;}else{
+  const latestReward=rewardEvents?.[0],latestStamp=newStampEvents?.[0];
+  const showReward=!!latestReward&&(!latestStamp||new Date(latestReward.created_at)>new Date(latestStamp.created_at));
+  $("rewardHistory").hidden=!showReward;
+  $("rewardHistoryItems").innerHTML=showReward?'<div class="reward-item"><strong>🎉 '+(pageLang==="ar"?"تم صرف مكافأتك بنجاح!":"Your reward has been redeemed!")+'</strong><br>'+(pageLang==="ar"?"شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚":"Thank you for choosing BS Fresh Juices. We hope you enjoyed your free drink. We look forward to your next reward! 💚")+'<span class="reward-date">'+new Date(latestReward.created_at).toLocaleString(pageLang==="ar"?"ar-LB":"en-US",{dateStyle:"medium",timeStyle:"short"})+'</span></div>':"";
+ }
+ const minimum=Number(settings.min_purchase_lbp||0);
+ $("minimumPurchase").hidden=minimum<=0;
+ $("minimumPurchase").textContent=minimum>0?tr("minimum")+new Intl.NumberFormat("en-US").format(minimum)+tr("currency"):"";
+ const {data,error}=await sb.from("loyalty_stamp_requests").select("id,status,requested_at").eq("customer_id",customer.id).order("requested_at",{ascending:false}).limit(1);
+ if(error){status(tr("systemError")+error.message,"cardStatus");return;}
+ pending=data.some(x=>x.status==="pending");
+ const latest=data[0];
+ cooldownUntil=latest?.requested_at?Date.parse(latest.requested_at)+REQUEST_COOLDOWN_MS:0;
+ const remaining=Math.max(0,cooldownUntil-Date.now());
+ status(pending?tr("pending"):remaining>0?tr("waitStatus")+formatWait(remaining)+".":latest?.status==="approved"?tr("approved"):latest?.status==="rejected"?tr("rejected"):latest?tr("expired"):tr("noRequests"),"cardStatus");
+ updateRequestButton();
+ startCooldownTicker();
+}
+$("requestStamp").onclick=async()=>{
+ $("requestStamp").disabled=true;
+ try{
+  const {error}=await sb.from("loyalty_stamp_requests").insert({customer_id:customer.id,status:"pending"});
+  if(error){status(error.code==="23505"?tr("already"):tr("requestError")+error.message,"cardStatus");await renderCard();return;}
+  status(tr("requestSent"),"cardStatus");await renderCard();
+ }catch(e){status(tr("requestError")+(e.message||"")+". "+tr("requestWaitHint"),"cardStatus");await renderCard();}
+ finally{updateRequestButton();}
+};
+$("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
+// Initialize Supabase before applying optional visual translations.
+setup();
+try { applyPageLanguage(); }
+catch (error) { console.error("Loyalty language rendering failed:", error); }
+</script>
+</body></html>

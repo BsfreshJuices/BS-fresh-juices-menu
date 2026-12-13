@@ -19,6 +19,14 @@ button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a83
 #app,#login{display:none}.editbox{background:#f7f9f6;border:1px solid #e2e8e1;padding:14px;border-radius:10px;margin-top:12px}
 .preview{max-width:130px;max-height:90px;object-fit:contain;border:1px solid #ddd;border-radius:8px;margin-top:8px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%}}
+.loyalty-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.loyalty-tabs button{margin:0}
+.loyalty-view[hidden]{display:none!important}.loyalty-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.loyalty-stat{background:#f4f7f2;border:1px solid #e2e8e1;border-radius:10px;padding:13px}.loyalty-stat b{display:block;font-size:22px;color:var(--g)}.loyalty-stat span{font-size:12px;color:#68746c}
+.loyalty-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #edf0eb}.loyalty-row small{display:block;color:#68746c;margin-top:4px}
+.loyalty-actions{display:flex;gap:6px;flex-wrap:wrap}.loyalty-actions button{margin:0}.loyalty-pill{display:inline-block;border-radius:20px;background:#edf3ed;color:#245b46;padding:4px 9px;font-size:11px;font-weight:700}
+.stamp-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.stamp-tile{margin:0!important;min-height:76px;border:2px solid #dce5dc;background:#f7f9f6;color:#536258;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.stamp-tile.filled{background:#e5f2e7;border-color:#78ad83;color:#174c2d}.stamp-tile:disabled{opacity:.55;cursor:wait}.stamp-tile .stamp-symbol{font-size:23px;line-height:1}.stamp-board-note{font-size:12px;color:#68746c;line-height:1.5}.stamp-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stamp-detail-actions button{margin:0}@media(min-width:600px){.stamp-board{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.loyalty-stats{grid-template-columns:1fr 1fr}.loyalty-row{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -28,10 +36,76 @@ button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a83
 <h2>Admin sign in · تسجيل دخول الإدارة</h2><p class="muted">Use the admin email and password created in Supabase.</p>
 <label>Email / البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
 <label>Password / كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<button id="signIn">Sign in / دخول</button><div id="loginStatus" class="status">Connecting…</div>
+<button id="signIn">Sign in / دخول</button>
+<p class="muted" style="margin:12px 0 4px"><a href="#" id="showRecovery">Forgot password? / نسيت كلمة المرور؟</a></p>
+<div id="recoveryBox" class="editbox" hidden>
+  <h3>Password recovery · استعادة كلمة المرور</h3>
+  <div id="recoveryEmailStep">
+    <label>Admin email / إيميل الإدارة</label><input id="recoveryEmail" type="email" autocomplete="email">
+    <button type="button" id="sendRecoveryCode">Send verification code / إرسال رمز التحقق</button>
+  </div>
+  <div id="recoveryCodeStep" hidden>
+    <label>Verification code / رمز التحقق</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+    <button type="button" id="verifyRecoveryCode">Verify code / تأكيد الرمز</button>
+  </div>
+  <div id="recoveryPasswordStep" hidden>
+    <label>New password / كلمة المرور الجديدة</label><input id="newAdminPassword" type="password" autocomplete="new-password">
+    <label>Confirm new password / تأكيد كلمة المرور</label><input id="confirmAdminPassword" type="password" autocomplete="new-password">
+    <button type="button" id="saveNewAdminPassword">Save new password / حفظ كلمة المرور</button>
+  </div>
+  <button type="button" class="secondary" id="cancelRecovery">Back to sign in / العودة لتسجيل الدخول</button>
+  <div id="recoveryStatus" class="status" aria-live="polite"></div>
+</div>
+<div id="loginStatus" class="status">Connecting…</div>
 </section>
 <section id="app">
-<div class="panel"><div class="item"><div><h2 style="margin:0">Control panel · لوحة التحكم</h2><small id="who"></small></div><button class="secondary" id="signOut">Sign out / خروج</button></div><div id="status" class="status">Ready.</div></div>
+<div class="panel"><div class="item"><div><h2 style="margin:0">Control panel · لوحة التحكم</h2><small id="who"></small></div><button class="secondary" id="signOut">Sign out / خروج</button></div>
+<div id="status" class="status">Ready.</div></div>
+
+<div class="panel" id="loyaltyPanel">
+  <div class="item"><div><h2 style="margin:0">Loyalty Program · برنامج الولاء</h2><small class="muted">Customer requests are never stamped automatically. Admin approval is required.</small></div><button class="secondary" id="refreshLoyalty">Refresh / تحديث</button></div>
+  <div id="loyaltyStatus" class="status">Loading loyalty data…</div>
+  <div class="loyalty-tabs">
+    <button type="button" data-loyalty-tab="overview">Settings · الإعدادات</button>
+    <button type="button" class="secondary" data-loyalty-tab="requests">Requests · طلبات الأختام</button>
+    <button type="button" class="secondary" data-loyalty-tab="customers">Customers · الزبائن</button>
+    <button type="button" class="secondary" data-loyalty-tab="history">History · السجل</button>
+  </div>
+  <section class="loyalty-view" id="loyaltyOverview">
+    <div class="loyalty-stats">
+      <div class="loyalty-stat"><b id="loyaltyCustomerCount">—</b><span>Customers · الزبائن</span></div>
+      <div class="loyalty-stat"><b id="loyaltyPendingCount">—</b><span>Pending requests · طلبات معلّقة</span></div>
+      <div class="loyalty-stat"><b id="loyaltyProgramState">—</b><span>Program · حالة البرنامج</span></div>
+    </div>
+    <h3>Program settings · إعدادات البرنامج</h3>
+    <div class="grid">
+      <div><label>Stamps for reward · عدد الأختام للمكافأة</label><input id="loyaltyStampsRequired" type="number" min="1" max="100" value="9"></div>
+      <div><label>Minimum eligible purchase (LBP) · الحد الأدنى للشراء</label><input id="loyaltyMinPurchase" type="number" min="0" step="1000" value="0"></div>
+    </div>
+    <div class="grid">
+      <div><label>Reward name (English)</label><input id="loyaltyRewardEn" value="A free drink"></div>
+      <div><label>اسم المكافأة (عربي)</label><input id="loyaltyRewardAr" dir="rtl" value="مشروب مجاني"></div>
+    </div>
+    <label><input id="loyaltyActive" type="checkbox" checked style="width:auto"> Program active · البرنامج فعّال</label>
+    <p class="muted">The minimum purchase is a rule shown to customers; you verify the purchase before approving each stamp.</p>
+    <button id="saveLoyaltySettings">Save settings / حفظ الإعدادات</button>
+  </section>
+  <section class="loyalty-view" id="loyaltyRequests" hidden>
+    <h3>Pending stamp requests · طلبات بانتظار الموافقة</h3>
+    <div id="loyaltyRequestList" class="muted">No requests loaded.</div>
+  </section>
+  <section class="loyalty-view" id="loyaltyCustomers" hidden>
+    <h3>Customer directory · سجل الزبائن</h3>
+    <label>Search by name or email · البحث بالاسم أو الإيميل</label>
+    <input id="loyaltyCustomerSearch" placeholder="اكتب اسم الزبون أو بريده الإلكتروني">
+    <div id="loyaltyCustomerList"></div>
+    <div id="loyaltyCustomerDetail" class="editbox" hidden></div>
+  </section>
+  <section class="loyalty-view" id="loyaltyHistory" hidden>
+    <h3>Stamp and reward history · سجل الأختام والمكافآت</h3>
+    <div id="loyaltyHistoryList" class="muted">No history loaded.</div>
+  </section>
+</div>
 
 <div class="panel"><h2>Categories · الأقسام</h2>
 <div class="grid"><div><label>Name (English)</label><input id="catEn"></div><div><label>الاسم (عربي)</label><input id="catAr" dir="rtl"></div></div>
@@ -83,13 +157,13 @@ function publicImage(path){return path?sb.storage.from("menu-images").getPublicU
 async function uploadImage(file){if(!file)return null;const ext=(file.name.split(".").pop()||"jpg").toLowerCase();const path=user.id+"/"+crypto.randomUUID()+"."+ext;const up=await sb.storage.from("menu-images").upload(path,file,{upsert:false});if(up.error)throw up.error;return path;}
 function setup(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){$("login").style.display="block";say("Supabase configuration is missing.","loginStatus");return;}
- sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY);
+ sb=window.supabase.createClient(window.BS_SUPABASE_URL,window.BS_SUPABASE_ANON_KEY,{auth:{storageKey:"bsfreshjuices-admin-auth"}});
  sb.auth.getSession().then(({data,error})=>{if(error)say(error.message,"loginStatus");if(data.session)enter(data.session.user);else $("login").style.display="block";});
 }
 async function enter(u){
  user=u;const {data:admin,error}=await sb.from("admin_users").select("user_id").eq("user_id",u.id).maybeSingle();
  if(error||!admin){$("login").style.display="block";say(error?.message||"This account is not registered as an admin.","loginStatus");return;}
- $("login").style.display="none";$("app").style.display="block";$("who").textContent=u.email||"Admin";await loadAll();
+ $("login").style.display="none";$("app").style.display="block";$("who").textContent=u.email||"Admin";await loadAll();await loadLoyalty();
 }
 async function loadAll(){await loadCategories();await loadProducts();const r=await sb.from("site_settings").select("*").eq("id",1).single();if(r.error){say(r.error.message);return;}settings=r.data;fillSettings();}
 function localDateTimeValue(value){const d=new Date(value);const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());}
@@ -111,6 +185,53 @@ window.editCat=id=>{const c=categories.find(x=>x.id===id);if(!c)return;$("editCa
 window.moveCat=async(id,d)=>{const n=categories.findIndex(x=>x.id===id),j=n+d;if(j<0||j>=categories.length)return;const a=categories[n],b=categories[j];let r=await sb.from("categories").update({sort_order:b.sort_order}).eq("id",a.id);if(r.error){say(r.error.message);return;}r=await sb.from("categories").update({sort_order:a.sort_order}).eq("id",b.id);if(r.error){say(r.error.message);return;}say("Category order updated.");await loadCategories();};
 window.editProd=id=>{const p=products.find(x=>x.id===id);if(!p)return;$("editProdId").value=id;$("editProductCategory").value=p.category_id;$("editProdEn").value=p.name_en||"";$("editProdAr").value=p.name_ar||"";$("editDescEn").value=p.description_en||"";$("editDescAr").value=p.description_ar||"";$("editPrice").value=p.price==null?"":(p.price_lbp!=null?Number(p.price_lbp):Math.round(Number(p.price)*90000));$("editImage").value="";$("currentImage").innerHTML=p.image_path?'<img class="preview" src="'+esc(publicImage(p.image_path))+'" alt="Current product image">':'<span class="muted">No image</span>';$("prodEditor").hidden=false;$("prodEditor").scrollIntoView({behavior:"smooth",block:"center"});};
 window.moveProd=async(id,d)=>{const p=products.find(x=>x.id===id);if(!p)return;const same=products.filter(x=>x.category_id===p.category_id),n=same.findIndex(x=>x.id===id),other=same[n+d];if(!other)return;let r=await sb.from("products").update({sort_order:other.sort_order}).eq("id",p.id);if(r.error){say(r.error.message);return;}r=await sb.from("products").update({sort_order:p.sort_order}).eq("id",other.id);if(r.error){say(r.error.message);return;}say("Product order updated.");await loadProducts();};
+let recoveryEmailAddress="",recoveryVerified=false;
+$("showRecovery").onclick=e=>{e.preventDefault();$("recoveryBox").hidden=false;$("recoveryEmail").value=$("email").value.trim();$("recoveryStatus").textContent="";$("recoveryEmailStep").hidden=false;$("recoveryCodeStep").hidden=true;$("recoveryPasswordStep").hidden=true;};
+$("cancelRecovery").onclick=()=>{$("recoveryBox").hidden=true;$("recoveryStatus").textContent="";};
+$("sendRecoveryCode").onclick=async()=>{
+  const email=$("recoveryEmail").value.trim().toLowerCase();
+  if(!email){say("Enter your admin email first.","recoveryStatus");return;}
+  $("sendRecoveryCode").disabled=true;
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email);
+    if(error)throw error;
+    recoveryEmailAddress=email;
+    $("recoveryEmailStep").hidden=true;$("recoveryCodeStep").hidden=false;
+    say("If this email is registered, a recovery code has been sent. Check your inbox and spam folder.","recoveryStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("sendRecoveryCode").disabled=false;}
+};
+$("verifyRecoveryCode").onclick=async()=>{
+  const token=$("recoveryCode").value.trim();
+  if(!token){say("Enter the verification code from your email.","recoveryStatus");return;}
+  $("verifyRecoveryCode").disabled=true;
+  try{
+    const {data,error}=await sb.auth.verifyOtp({email:recoveryEmailAddress,token,type:"recovery"});
+    if(error)throw error;
+    const {data:admin,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+    if(adminError||!admin){await sb.auth.signOut();throw new Error("This email is not registered as an admin.");}
+    recoveryVerified=true;
+    $("recoveryCodeStep").hidden=true;$("recoveryPasswordStep").hidden=false;
+    say("Email verified. Choose your new password.","recoveryStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("verifyRecoveryCode").disabled=false;}
+};
+$("saveNewAdminPassword").onclick=async()=>{
+  const password=$("newAdminPassword").value,confirmPassword=$("confirmAdminPassword").value;
+  if(!recoveryVerified){say("Verify the email code first.","recoveryStatus");return;}
+  if(password.length<8){say("Use a password with at least 8 characters.","recoveryStatus");return;}
+  if(password!==confirmPassword){say("The two passwords do not match.","recoveryStatus");return;}
+  $("saveNewAdminPassword").disabled=true;
+  try{
+    const {error}=await sb.auth.updateUser({password});
+    if(error)throw error;
+    await sb.auth.signOut();
+    recoveryVerified=false;
+    $("recoveryBox").hidden=true;$("email").value=recoveryEmailAddress;$("password").value="";
+    say("Password updated successfully. Sign in with your new password.","loginStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("saveNewAdminPassword").disabled=false;}
+};
 $("signIn").onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)say(error.message,"loginStatus");else await enter(data.user);};
 $("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
 $("addCat").onclick=async()=>{const en=$("catEn").value.trim(),ar=$("catAr").value.trim();if(!en&&!ar){say("Enter the category name in at least one language.");return;}try{const theme=readThemeFields("newCat");const image_path=await uploadImage($("catImage").files[0]);const coming_soon=$("newCatSoon").checked;const launchValue=$("newCatLaunch").value;const launch_at=launchValue?new Date(launchValue).toISOString():null;if(launch_at&& !coming_soon)throw new Error("Enable Coming Soon to use a launch countdown.");const {error}=await sb.from("categories").insert({name_en:en,name_ar:ar,sort_order:categories.length,...theme,image_path,coming_soon,launch_at});if(error)throw error;$("catEn").value=$("catAr").value="";$("catImage").value="";$("newCatSoon").checked=false;$("newCatLaunch").value="";say("Category added.");await loadCategories();}catch(e){say(e.message);}};
@@ -127,6 +248,117 @@ $("saveSettings").onclick=async()=>{try{const uploaded=await uploadImage($("logo
 $("removeLogo").onclick=async()=>{const {error}=await sb.from("site_settings").update({logo_path:null,updated_at:new Date().toISOString()}).eq("id",1);if(error)say(error.message);else{settings.logo_path=null;$("logo").value="";fillSettings();say("Logo removed.");}};
 ["newCatPrimary","newCatSecondary","newCatAccent","newCatBackground","editCatPrimary","editCatSecondary","editCatAccent","editCatBackground"].forEach(id=>{if(!$ (id))return;$(id).addEventListener("input",()=>{$(id+"Hex").value=$(id).value.toUpperCase();});$(id+"Hex").addEventListener("input",()=>{const raw=$(id+"Hex").value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(raw))$(id).value=raw.startsWith("#")?raw:"#"+raw;});});
 $("logo").addEventListener("change",()=>{const f=$("logo").files[0];if(f)$("logoPreview").innerHTML='<span class="muted">Selected: '+esc(f.name)+'</span>';});
+
+let loyaltyCustomersCache=[],loyaltySelectedCustomer=null,loyaltyStampsRequired=9,loyaltyStampActionBusy=false;
+function loyaltySay(message){$("loyaltyStatus").textContent=message;}
+function setLoyaltyTab(name){
+  document.querySelectorAll("[data-loyalty-tab]").forEach(b=>{const active=b.dataset.loyaltyTab===name;b.classList.toggle("secondary",!active);});
+  ["overview","requests","customers","history"].forEach(k=>{$("loyalty"+k[0].toUpperCase()+k.slice(1)).hidden=k!==name;});
+}
+async function loadLoyalty(){
+  try{
+    const [settings,customers,requests]=await Promise.all([
+      sb.from("loyalty_settings").select("*").eq("id",1).single(),
+      sb.from("loyalty_customers").select("id",{count:"exact",head:true}),
+      sb.from("loyalty_stamp_requests").select("id,status,requested_at,customer_id,loyalty_customers(email,full_name,stamps)").eq("status","pending").order("requested_at",{ascending:false}).limit(100)
+    ]);
+    if(settings.error)throw settings.error;if(customers.error)throw customers.error;if(requests.error)throw requests.error;
+    const x=settings.data;
+    loyaltyStampsRequired=Number(x.stamps_required)||9;
+    $("loyaltyStampsRequired").value=x.stamps_required;
+    $("loyaltyMinPurchase").value=x.min_purchase_lbp;
+    $("loyaltyRewardEn").value=x.reward_name_en||"";
+    $("loyaltyRewardAr").value=x.reward_name_ar||"";
+    $("loyaltyActive").checked=!!x.is_active;
+    $("loyaltyCustomerCount").textContent=customers.count??"—";
+    $("loyaltyPendingCount").textContent=requests.data.length;
+    $("loyaltyProgramState").textContent=x.is_active?"Active":"Paused";
+    $("loyaltyRequestList").innerHTML=requests.data.length?requests.data.map(q=>{
+      const c=q.loyalty_customers||{};
+      return '<div class="loyalty-row"><div><b>'+esc(c.full_name||c.email||"Customer")+'</b><small>'+esc(c.email||"")+' · '+new Date(q.requested_at).toLocaleString()+'</small></div><div class="loyalty-actions"><button onclick="reviewLoyaltyRequest(\''+q.id+'\',true)">Approve +1</button><button class="danger" onclick="reviewLoyaltyRequest(\''+q.id+'\',false)">Reject</button></div></div>';
+    }).join(""):'<p class="muted">No pending requests / لا توجد طلبات معلّقة.</p>';
+    await loadLoyaltyCustomers();
+    await loadLoyaltyHistory();
+    loyaltySay("Loyalty data loaded. All stamp approvals remain admin-controlled.");
+  }catch(e){loyaltySay("Loyalty setup is not ready: "+(e.message||e));}
+}
+async function loadLoyaltyCustomers(){
+  const q=$("loyaltyCustomerSearch").value.trim().replace(/[,%()]/g,"");
+  let query=sb.from("loyalty_customers").select("*").order("full_name").order("email").limit(500);
+  if(q)query=query.or("full_name.ilike.%"+q+"%,email.ilike.%"+q+"%");
+  const {data,error}=await query;
+  if(error){$("loyaltyCustomerList").textContent=error.message;return;}
+  loyaltyCustomersCache=data||[];
+  $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.full_name||"بدون اسم") +'</b><small>'+esc(c.email)+' · '+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
+}
+function renderLoyaltyCustomerDetail(id){
+  const c=loyaltyCustomersCache.find(x=>x.id===id);if(!c)return;
+  loyaltySelectedCustomer=id;
+  const balance=Math.max(0,Number(c.stamps)||0),target=Math.max(1,loyaltyStampsRequired||9);
+  const shown=Math.min(balance,target);
+  const tiles=Array.from({length:target},(_,i)=>{
+    const filled=i<shown,action=filled?"remove":"add",label=filled?"إزالة الختم":"إضافة ختم";
+    return '<button type="button" class="stamp-tile '+(filled?'filled':'')+'" data-stamp-action="'+action+'" data-stamp-index="'+i+'" '+(loyaltyStampActionBusy?'disabled':'')+' aria-label="'+label+'"><span class="stamp-symbol">'+(filled?'✓':'＋')+'</span><b>الختم '+(i+1)+'</b><small>'+(filled?'موجود':'فارغ')+'</small></button>';
+  }).join("");
+  const extra=balance>target?'<p class="stamp-board-note">يوجد '+(balance-target)+' ختم إضافي فوق عدد خانات البطاقة.</p>':"";
+  $("loyaltyCustomerDetail").hidden=false;
+  $("loyaltyCustomerDetail").innerHTML='<h3>'+esc(c.full_name||c.email)+'</h3><p class="muted">'+esc(c.email)+'</p><p class="muted"><b>الرصيد الحالي / Current balance: '+balance+' من '+target+'</b></p><div class="stamp-board">'+tiles+'</div>'+extra+'<p class="stamp-board-note">اضغط على ختم موجود لإزالته، أو على خانة فارغة لإضافة ختم واحد. سيُطلب منك تأكيد كل عملية قبل تسجيلها.</p><div class="stamp-detail-actions"><button class="secondary" id="loyaltyRedeemButton">Redeem reward / صرف المكافأة</button><button class="secondary" id="loyaltyToggleCustomer">'+(c.is_active?"Disable customer":"Enable customer")+'</button></div>';
+  $("loyaltyCustomerDetail").querySelectorAll("[data-stamp-action]").forEach(tile=>{
+    tile.onclick=()=>changeLoyaltyStamp(id,tile.dataset.stampAction);
+  });
+  $("loyaltyRedeemButton").onclick=async()=>{
+    if(!confirm("Confirm that the reward has been given to this customer?"))return;
+    const {error}=await sb.rpc("loyalty_redeem_reward",{p_customer_id:id});
+    if(error){loyaltySay(error.message);return;}loyaltySay("Reward redeemed and recorded.");await loadLoyaltyCustomers();await loadLoyaltyHistory();renderLoyaltyCustomerDetail(id);
+  };
+  $("loyaltyToggleCustomer").onclick=async()=>{
+    const next=!c.is_active;if(!confirm((next?"Enable":"Disable")+" this loyalty account?"))return;
+    const {error}=await sb.from("loyalty_customers").update({is_active:next,updated_at:new Date().toISOString()}).eq("id",id);
+    if(error){loyaltySay(error.message);return;}await loadLoyaltyCustomers();renderLoyaltyCustomerDetail(id);loyaltySay("Customer status updated.");
+  };
+}
+async function changeLoyaltyStamp(id,action){
+  if(loyaltyStampActionBusy)return;
+  const customer=loyaltyCustomersCache.find(x=>x.id===id);if(!customer)return;
+  const delta=action==="add"?1:-1,balance=Number(customer.stamps)||0;
+  if(delta<0&&balance<1)return;
+  const promptText=delta>0?"إضافة ختم واحد إلى بطاقة الزبون؟":"إزالة ختم واحد من بطاقة الزبون؟";
+  if(!confirm(promptText+"\nالرصيد الحالي: "+balance+"\nالرصيد بعد العملية: "+(balance+delta)))return;
+  loyaltyStampActionBusy=true;renderLoyaltyCustomerDetail(id);
+  try{
+    const {error}=await sb.rpc("loyalty_adjust_stamps",{p_customer_id:id,p_delta:delta,p_note:delta>0?"Added from visual stamp card":"Removed from visual stamp card"});
+    if(error)throw error;
+    loyaltySay(delta>0?"تمت إضافة ختم واحد.":"تمت إزالة ختم واحد.");
+    await loadLoyaltyCustomers();await loadLoyaltyHistory();
+  }catch(e){loyaltySay(e.message||String(e));}
+  finally{loyaltyStampActionBusy=false;renderLoyaltyCustomerDetail(id);}
+}
+window.openLoyaltyCustomer=id=>renderLoyaltyCustomerDetail(id);
+
+window.reviewLoyaltyRequest=async(id,approve)=>{
+  const note=prompt(approve?"Optional approval note:":"Reason for rejection (optional):")||null;
+  const {error}=await sb.rpc("loyalty_review_stamp_request",{p_request_id:id,p_approve:approve,p_note:note});
+  if(error){loyaltySay(error.message);return;}loyaltySay(approve?"Request approved; one stamp added.":"Request rejected.");await loadLoyalty();
+};
+async function loadLoyaltyHistory(){
+  const {data,error}=await sb.from("loyalty_stamp_events").select("*,loyalty_customers(email,full_name)").order("created_at",{ascending:false}).limit(100);
+  if(error){$("loyaltyHistoryList").textContent=error.message;return;}
+  $("loyaltyHistoryList").innerHTML=data.length?data.map(e=>{
+    const c=e.loyalty_customers||{},kind={request_approved:"Request approved",manual_add:"Manual stamp addition",manual_remove:"Manual stamp removal",reward_redeemed:"Reward redeemed"}[e.event_type]||e.event_type;
+    return '<div class="loyalty-row"><div><b>'+esc(c.full_name||c.email||"Customer")+' · '+(e.delta>0?"+":"")+e.delta+'</b><small>'+esc(c.email||"")+' · '+esc(kind)+' · '+new Date(e.created_at).toLocaleString()+(e.note?" · "+esc(e.note):"")+'</small></div></div>';
+  }).join(""):'<p class="muted">No stamp history yet.</p>';
+}
+$("refreshLoyalty").onclick=loadLoyalty;
+document.querySelectorAll("[data-loyalty-tab]").forEach(b=>b.addEventListener("click",()=>setLoyaltyTab(b.dataset.loyaltyTab)));
+$("loyaltyCustomerSearch").addEventListener("input",()=>loadLoyaltyCustomers());
+$("saveLoyaltySettings").onclick=async()=>{
+  const stamps_required=Number($("loyaltyStampsRequired").value),min_purchase_lbp=Number($("loyaltyMinPurchase").value);
+  if(!Number.isInteger(stamps_required)||stamps_required<1||stamps_required>100||!Number.isInteger(min_purchase_lbp)||min_purchase_lbp<0){loyaltySay("Check the stamp count and minimum purchase values.");return;}
+  const changes={stamps_required,min_purchase_lbp,reward_name_en:$("loyaltyRewardEn").value.trim()||"A free drink",reward_name_ar:$("loyaltyRewardAr").value.trim()||"مشروب مجاني",is_active:$("loyaltyActive").checked,updated_at:new Date().toISOString()};
+  const {error}=await sb.from("loyalty_settings").update(changes).eq("id",1);
+  if(error){loyaltySay(error.message);return;}loyaltySay("Loyalty settings saved.");await loadLoyalty();
+};
+
 setup();
 </script>
 </body></html>
