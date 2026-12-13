@@ -185,24 +185,24 @@ function applyPageLanguage(){
  $("loyaltyCard").style.direction=en?"ltr":"rtl";
 }
 $("language").addEventListener("click",()=>{pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage();if(customer&&settings)renderCard();});
-let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
+let sb=null,sbInitError="",customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
  const supabaseUrl=window.BS_SUPABASE_URL||"https://pvtrazdfwczahzvkakbi.supabase.co";
  const supabaseKey=window.BS_SUPABASE_ANON_KEY||"sb_publishable_v8F571fXgbfKqmLm9RcuVg_1hjORwkU";
- if(typeof createClient!=="function"){status(pageLang==="ar"?"تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت ثم حدّث الصفحة.":"Could not load the connection library. Check your internet and refresh.");return;}
+ if(typeof createClient!=="function"){sbInitError="createClient is unavailable; module import did not provide the function.";status(pageLang==="ar"?"مكتبة Supabase لم تُحمّل بشكل صحيح (createClient غير متاح).":"Supabase library did not load correctly (createClient unavailable).");return;}
  try{
   sb=createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
   sb.auth.getSession().then(({data,error})=>{if(error){console.error("Supabase session check:",error);status((pageLang==="ar"?"فشل فحص الجلسة: ":"Session check failed: ")+(error.message||error));}else if(data.session)loadCard();}).catch(error=>{console.error("Supabase session check:",error);status((pageLang==="ar"?"تعذّر فحص الجلسة: ":"Session check failed: ")+(error.message||error));});
- }catch(error){console.error("Supabase initialization failed",error);sb=null;status((pageLang==="ar"?"فشل تهيئة الاتصال: ":"Connection setup failed: ")+(error.message||error));}
+ }catch(error){console.error("Supabase initialization failed",error);sb=null;sbInitError=(error.name?error.name+": ":"")+(error.message||String(error));status((pageLang==="ar"?"فشل إنشاء عميل Supabase: ":"Supabase client initialization failed: ")+sbInitError);}
 }
 $("sendCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),fullName=$("fullName").value.trim();
  if(fullName.length<2){status(tr("invalidName"));return;}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status(tr("invalidEmail"));return;}
  pendingFullName=fullName;
- if(!sb){status(pageLang==="ar"?"عميل Supabase لم يتم إنشاؤه. أعد تحميل الصفحة.":"Supabase client was not initialized. Reload the page.");return;}
+ if(!sb){status((pageLang==="ar"?"تعذّر إنشاء اتصال Supabase: ":"Could not initialize Supabase: ")+(sbInitError||"No initialization error was captured."));return;}
  $("sendCode").disabled=true;status(tr("sendProgress"));
  try{
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
