@@ -4,27 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b2d"><title>BS Fresh Juices · Loyalty</title>
 <style>
-:root{--g:#123b2d;--gold:#b88a50;--bg:#f6f7f2}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#203128;font-family:Arial,sans-serif}
-header{background:var(--g);color:#fff;text-align:center;padding:25px 16px}
-header h1{font-size:23px;letter-spacing:1px;margin:0 0 7px}header p{margin:0;color:#e6eee7;font-size:13px}
-main{max-width:520px;margin:26px auto;padding:0 15px 40px}
-.card{background:#fff;border:1px solid #e3e9e1;border-radius:18px;padding:22px;margin-bottom:15px;box-shadow:0 8px 24px #123b2d0b}
-h2{font-size:19px;color:var(--g);margin:0 0 12px}p{line-height:1.65}
-label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
-input{width:100%;padding:13px;border:1px solid #cbd5cb;border-radius:9px;font:inherit;direction:ltr;text-align:left}
-button{border:0;border-radius:9px;background:var(--g);color:white;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:12px;width:100%}
-button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cursor:not-allowed}
-.muted{font-size:13px;color:#69766d}.status{background:#f0f4ef;padding:11px;border-radius:9px;margin-top:13px;font-size:13px;white-space:pre-wrap}
-[hidden]{display:none!important}.stamp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
-.stamp{aspect-ratio:1;border:1.5px dashed #c5d1c5;border-radius:50%;display:grid;place-items:center;color:#7d897f;font-size:22px;background:#fafbf8}
-.stamp.filled{background:#e8f0e8;border:1px solid #b6c9b7;color:var(--g)}
-.reward{background:#f7f0e4;border-radius:10px;padding:13px;color:#674b2c;text-align:center;font-weight:700}.reward-history{margin-top:14px;border:1px solid #dce9dc;background:#f4f8f2;border-radius:12px;padding:14px}.reward-history h3{margin:0 0 8px;color:var(--g);font-size:15px}.reward-item{padding:10px 0;border-top:1px solid #dce5dc;font-size:13px;line-height:1.6}.reward-item:first-of-type{border-top:0}.reward-date{display:block;color:#758176;font-size:11px;margin-top:3px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+:root{--g:#123b2d;--gold:#bd985d;--cream:#fff8e9;--ink:#173b2b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 10%,#dce9bf,transparent 28%),linear-gradient(135deg,#183d2c,#78934b 55%,#173a29);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#0b2d22,#1c5136);color:var(--cream);text-align:center;padding:27px 15px 62px}
+header h1{font: bold 36px Georgia,serif;letter-spacing:2px;margin:0;color:#fff8e9}header p{margin:8px 0 0;color:#e8efdf;font-size:13px}
+main{max-width:650px;margin:-38px auto 0;padding:0 13px 30px;position:relative}
+.card{background:linear-gradient(135deg,#fff9ec,#f3e5c9);border:1px solid #e7d7b7;border-radius:23px;padding:22px;margin-bottom:16px;box-shadow:0 16px 40px #071c1460}
+h2{color:var(--g);font-size:20px;margin:0 0 12px}p{line-height:1.65}label{display:block;font-weight:bold;font-size:13px;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #d7c9a9;border-radius:10px;font:inherit;direction:ltr;text-align:left;background:#fffdf8}
+button{border:0;border-radius:10px;background:linear-gradient(135deg,#164b32,#286b3c);color:#fff;padding:13px 16px;font:inherit;font-weight:bold;cursor:pointer;margin-top:12px;width:100%}button.secondary{background:#e8eddf;color:var(--g)}button:disabled{opacity:.5}
+.muted{font-size:13px;color:#718071}.status{background:#edf2e5;border:1px solid #dce6d4;padding:12px;border-radius:10px;margin-top:13px;font-size:13px;white-space:pre-wrap}
+[hidden]{display:none!important}
+#authCard{max-width:520px;margin:auto}#authCard h2,#authCard>.muted{text-align:center}
+#loyaltyCard{padding:0;overflow:hidden}
+#loyaltyCard>.row{background:linear-gradient(120deg,#0b3325,#174b31);color:#fff6e4;padding:20px 22px;align-items:center}
+#loyaltyCard>.row h2{color:#e8c77f;font:italic 25px Georgia,serif;margin:0}
+#loyaltyCard>.row button{margin:0}
+#customerName{font-size:20px;font-weight:bold;color:#fff8e9;text-align:left;direction:rtl;margin:0;padding:18px 22px 0}
+#stamps{max-width:390px;margin:15px auto 20px;gap:13px}
+.stamp{border:1.5px solid #d8c49a;border-radius:50%;background:radial-gradient(circle,#fffdf6,#f2e4c8);color:#b89a66;box-shadow:inset 0 2px 5px #fff,0 3px 8px #795c2a16;font-size:25px}
+.stamp.filled{background:radial-gradient(circle at 35% 30%,#6aab50,#1d6337 75%);border:2px solid #e0c88e;color:#fff7df;box-shadow:0 0 0 3px #e8d8b7,0 5px 12px #164b3240}
+#reward{background:linear-gradient(110deg,#f2e2bf,#fff8e9);border:1px solid #dfc796;border-radius:13px;padding:15px;color:#5c4828;text-align:center;font-weight:bold}
+#rewardHistory{border:1px solid #cbdcba;background:linear-gradient(110deg,#e4f0d2,#f5f7e8);border-radius:13px;padding:15px;color:#244a2d}
+#rewardHistory h3{color:var(--g);margin:0 0 8px}
+#minimumPurchase,#cardStatus,#requestStamp,.request-note{margin-left:20px;margin-right:20px;width:calc(100% - 40px)}
+#requestStamp{width:calc(100% - 40px)}
+.coffee-juice{display:flex;justify-content:center;align-items:center;gap:12px;padding:15px 8px 0;color:#6a754d;font-size:26px}
+.coffee-juice span:last-child{font-size:11px;letter-spacing:1px}
+#loyaltyCard:after{content:"شكراً لأنك جزء من رحلتنا الطازجة 💚";display:block;text-align:center;padding:14px;color:#45603d;font:italic 15px Georgia,serif}
+@media(max-width:420px){main{padding-left:9px;padding-right:9px}.card{padding:17px}#loyaltyCard>.row{padding:17px}#customerName{padding-top:14px}}
 </style>
 </head>
 <body>
-<header><h1>BS FRESH JUICES</h1><p>بطاقة الولاء · LOYALTY CARD</p></header>
+<header><h1>BS</h1><p>FRESH JUICES · COFFEE & FRESH DRINKS</p></header>
 <main>
 <section class="card" id="authCard">
 <h2>بطاقة الولاء الخاصة فيك</h2>
@@ -43,14 +55,14 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 </section>
 <section class="card" id="loyaltyCard" hidden>
 <div class="row"><h2>بطاقتك</h2><button class="secondary" id="signOut" style="width:auto;margin:0">تسجيل الخروج</button></div>
-<p class="muted" id="customerEmail" dir="ltr" style="text-align:left"></p>
+<p id="customerName"></p>
 <div class="stamp-grid" id="stamps"></div>
 <div class="reward" id="reward"></div>
 <div class="reward-history" id="rewardHistory" hidden><h3>سجل المكافآت</h3><div id="rewardHistoryItems"></div></div>
 <p class="muted" id="minimumPurchase" hidden></p>
 <div class="status" id="cardStatus"></div>
 <button id="requestStamp">طلب ختم بعد الشراء</button>
-<p class="muted">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p>
+<p class="muted">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p><div class="coffee-juice"><span>🍊</span><span>🍓</span><span>🥭</span><span>☕</span><span>عصائر طازجة وقهوة</span></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -103,7 +115,7 @@ async function loadCard(fullName=null){
  ]);
  if(p.error||s.error){$("authCard").hidden=false;status((p.error||s.error).message);return;}
  customer=p.data;settings=s.data;
- $("loyaltyCard").hidden=false;$("customerEmail").textContent=(customer.full_name||"")+" · "+customer.email;
+ $("loyaltyCard").hidden=false;$("customerName").textContent="أهلاً بعودتك، "+(customer.full_name||"صديقنا العزيز");
  renderCard();
 }
 function formatWait(ms){
@@ -126,7 +138,7 @@ function startCooldownTicker(){
 }
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
- $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?"filled":"")+'">'+(i<stamps?"✓":(i+1))+'</div>').join("");
+ $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":(i===required-1?"♕":i+1)}</div>`).join("");
  $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
