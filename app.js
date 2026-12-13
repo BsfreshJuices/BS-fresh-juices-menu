@@ -74,7 +74,7 @@ function renderContact(s){
  section.hidden=false;details.innerHTML=rows.join("");
 }
 function applyLanguage(){
- const t=words[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ const t=words[lang];const contactHeading=$("contactHeading");if(contactHeading)contactHeading.textContent=tr("Contact","تواصل معنا");document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("language").textContent=t.switch;$("loyaltyLink").textContent=t.loyalty;$("description").textContent=t.description;$("back").textContent=t.back;
  if(currentCategory)renderProducts(currentCategory);else renderCategories();
 }
