@@ -24,6 +24,7 @@ button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a83
 .loyalty-stat{background:#f4f7f2;border:1px solid #e2e8e1;border-radius:10px;padding:13px}.loyalty-stat b{display:block;font-size:22px;color:var(--g)}.loyalty-stat span{font-size:12px;color:#68746c}
 .loyalty-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #edf0eb}.loyalty-row small{display:block;color:#68746c;margin-top:4px}
 .loyalty-actions{display:flex;gap:6px;flex-wrap:wrap}.loyalty-actions button{margin:0}.loyalty-pill{display:inline-block;border-radius:20px;background:#edf3ed;color:#245b46;padding:4px 9px;font-size:11px;font-weight:700}
+.stamp-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.stamp-tile{margin:0!important;min-height:76px;border:2px solid #dce5dc;background:#f7f9f6;color:#536258;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.stamp-tile.filled{background:#e5f2e7;border-color:#78ad83;color:#174c2d}.stamp-tile:disabled{opacity:.55;cursor:wait}.stamp-tile .stamp-symbol{font-size:23px;line-height:1}.stamp-board-note{font-size:12px;color:#68746c;line-height:1.5}.stamp-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stamp-detail-actions button{margin:0}@media(min-width:600px){.stamp-board{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:600px){.loyalty-stats{grid-template-columns:1fr 1fr}.loyalty-row{align-items:flex-start;flex-direction:column}}
 
 </style>
@@ -181,7 +182,7 @@ $("removeLogo").onclick=async()=>{const {error}=await sb.from("site_settings").u
 ["newCatPrimary","newCatSecondary","newCatAccent","newCatBackground","editCatPrimary","editCatSecondary","editCatAccent","editCatBackground"].forEach(id=>{if(!$ (id))return;$(id).addEventListener("input",()=>{$(id+"Hex").value=$(id).value.toUpperCase();});$(id+"Hex").addEventListener("input",()=>{const raw=$(id+"Hex").value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(raw))$(id).value=raw.startsWith("#")?raw:"#"+raw;});});
 $("logo").addEventListener("change",()=>{const f=$("logo").files[0];if(f)$("logoPreview").innerHTML='<span class="muted">Selected: '+esc(f.name)+'</span>';});
 
-let loyaltyCustomersCache=[],loyaltySelectedCustomer=null;
+let loyaltyCustomersCache=[],loyaltySelectedCustomer=null,loyaltyStampsRequired=9,loyaltyStampActionBusy=false;
 function loyaltySay(message){$("loyaltyStatus").textContent=message;}
 function setLoyaltyTab(name){
   document.querySelectorAll("[data-loyalty-tab]").forEach(b=>{const active=b.dataset.loyaltyTab===name;b.classList.toggle("secondary",!active);});
@@ -196,6 +197,7 @@ async function loadLoyalty(){
     ]);
     if(settings.error)throw settings.error;if(customers.error)throw customers.error;if(requests.error)throw requests.error;
     const x=settings.data;
+    loyaltyStampsRequired=Number(x.stamps_required)||9;
     $("loyaltyStampsRequired").value=x.stamps_required;
     $("loyaltyMinPurchase").value=x.min_purchase_lbp;
     $("loyaltyRewardEn").value=x.reward_name_en||"";
@@ -222,28 +224,50 @@ async function loadLoyaltyCustomers(){
   loyaltyCustomersCache=data||[];
   $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.email)+'</b><small>'+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
 }
-window.openLoyaltyCustomer=id=>{
-  const c=loyaltyCustomersCache.find(x=>x.id===id);if(!c)return;loyaltySelectedCustomer=id;
+function renderLoyaltyCustomerDetail(id){
+  const c=loyaltyCustomersCache.find(x=>x.id===id);if(!c)return;
+  loyaltySelectedCustomer=id;
+  const balance=Math.max(0,Number(c.stamps)||0),target=Math.max(1,loyaltyStampsRequired||9);
+  const shown=Math.min(balance,target);
+  const tiles=Array.from({length:target},(_,i)=>{
+    const filled=i<shown,action=filled?"remove":"add",label=filled?"إزالة الختم":"إضافة ختم";
+    return '<button type="button" class="stamp-tile '+(filled?'filled':'')+'" data-stamp-action="'+action+'" data-stamp-index="'+i+'" '+(loyaltyStampActionBusy?'disabled':'')+' aria-label="'+label+'"><span class="stamp-symbol">'+(filled?'✓':'＋')+'</span><b>الختم '+(i+1)+'</b><small>'+(filled?'موجود':'فارغ')+'</small></button>';
+  }).join("");
+  const extra=balance>target?'<p class="stamp-board-note">يوجد '+(balance-target)+' ختم إضافي فوق عدد خانات البطاقة.</p>':"";
   $("loyaltyCustomerDetail").hidden=false;
-  $("loyaltyCustomerDetail").innerHTML='<h3>'+esc(c.email)+'</h3><p class="muted"><b>Current balance / الرصيد الحالي: '+c.stamps+' stamps</b></p><div class="grid"><div><label>Add or remove stamps (+/-) · عدد الأختام المراد إضافتها أو سحبها</label><input id="loyaltyAdjustDelta" type="number" min="-100" max="100" placeholder="مثلاً +1 للإضافة أو -1 للسحب"></div><div><label>Reason / السبب</label><input id="loyaltyAdjustNote" placeholder="Purchase correction, etc."></div></div><p class="muted">Important: enter a change, NOT the final balance. Example: +1 adds one stamp; -1 removes one stamp.</p><button id="loyaltyAdjustButton">Apply stamp change / تنفيذ التعديل</button><button class="secondary" id="loyaltyRedeemButton">Redeem reward / صرف المكافأة</button><button class="secondary" id="loyaltyToggleCustomer">'+(c.is_active?"Disable customer":"Enable customer")+'</button>';
-  $("loyaltyAdjustButton").onclick=async()=>{
-    const raw=$("loyaltyAdjustDelta").value.trim(),delta=Number(raw),note=$("loyaltyAdjustNote").value.trim();
-    if(raw===""||!Number.isInteger(delta)||delta===0||Math.abs(delta)>100){alert("Enter a whole-number CHANGE: +1 to add one stamp or -1 to remove one. Do not enter the final balance.");return;}
-    if(!confirm((delta>0?"Add ":"Remove ")+Math.abs(delta)+" stamp(s) "+(delta>0?"to":"from")+" this customer? Current balance: "+(loyaltyCustomersCache.find(x=>x.id===id)?.stamps??"?")+". This changes the balance by the entered amount."))return;
-    const {error}=await sb.rpc("loyalty_adjust_stamps",{p_customer_id:id,p_delta:delta,p_note:note||null});
-    if(error){loyaltySay(error.message);return;}loyaltySay("Stamp balance updated.");await loadLoyaltyCustomers();await loadLoyaltyHistory();openLoyaltyCustomer(id);
-  };
+  $("loyaltyCustomerDetail").innerHTML='<h3>'+esc(c.email)+'</h3><p class="muted"><b>الرصيد الحالي / Current balance: '+balance+' من '+target+'</b></p><div class="stamp-board">'+tiles+'</div>'+extra+'<p class="stamp-board-note">اضغط على ختم موجود لإزالته، أو على خانة فارغة لإضافة ختم واحد. سيُطلب منك تأكيد كل عملية قبل تسجيلها.</p><div class="stamp-detail-actions"><button class="secondary" id="loyaltyRedeemButton">Redeem reward / صرف المكافأة</button><button class="secondary" id="loyaltyToggleCustomer">'+(c.is_active?"Disable customer":"Enable customer")+'</button></div>';
+  $("loyaltyCustomerDetail").querySelectorAll("[data-stamp-action]").forEach(tile=>{
+    tile.onclick=()=>changeLoyaltyStamp(id,tile.dataset.stampAction);
+  });
   $("loyaltyRedeemButton").onclick=async()=>{
     if(!confirm("Confirm that the reward has been given to this customer?"))return;
     const {error}=await sb.rpc("loyalty_redeem_reward",{p_customer_id:id});
-    if(error){loyaltySay(error.message);return;}loyaltySay("Reward redeemed and recorded.");await loadLoyaltyCustomers();await loadLoyaltyHistory();openLoyaltyCustomer(id);
+    if(error){loyaltySay(error.message);return;}loyaltySay("Reward redeemed and recorded.");await loadLoyaltyCustomers();await loadLoyaltyHistory();renderLoyaltyCustomerDetail(id);
   };
   $("loyaltyToggleCustomer").onclick=async()=>{
     const next=!c.is_active;if(!confirm((next?"Enable":"Disable")+" this loyalty account?"))return;
     const {error}=await sb.from("loyalty_customers").update({is_active:next,updated_at:new Date().toISOString()}).eq("id",id);
-    if(error){loyaltySay(error.message);return;}await loadLoyaltyCustomers();openLoyaltyCustomer(id);loyaltySay("Customer status updated.");
+    if(error){loyaltySay(error.message);return;}await loadLoyaltyCustomers();renderLoyaltyCustomerDetail(id);loyaltySay("Customer status updated.");
   };
-};
+}
+async function changeLoyaltyStamp(id,action){
+  if(loyaltyStampActionBusy)return;
+  const customer=loyaltyCustomersCache.find(x=>x.id===id);if(!customer)return;
+  const delta=action==="add"?1:-1,balance=Number(customer.stamps)||0;
+  if(delta<0&&balance<1)return;
+  const promptText=delta>0?"إضافة ختم واحد إلى بطاقة الزبون؟":"إزالة ختم واحد من بطاقة الزبون؟";
+  if(!confirm(promptText+"\nالرصيد الحالي: "+balance+"\nالرصيد بعد العملية: "+(balance+delta)))return;
+  loyaltyStampActionBusy=true;renderLoyaltyCustomerDetail(id);
+  try{
+    const {error}=await sb.rpc("loyalty_adjust_stamps",{p_customer_id:id,p_delta:delta,p_note:delta>0?"Added from visual stamp card":"Removed from visual stamp card"});
+    if(error)throw error;
+    loyaltySay(delta>0?"تمت إضافة ختم واحد.":"تمت إزالة ختم واحد.");
+    await loadLoyaltyCustomers();await loadLoyaltyHistory();
+  }catch(e){loyaltySay(e.message||String(e));}
+  finally{loyaltyStampActionBusy=false;renderLoyaltyCustomerDetail(id);}
+}
+window.openLoyaltyCustomer=id=>renderLoyaltyCustomerDetail(id);
+
 window.reviewLoyaltyRequest=async(id,approve)=>{
   const note=prompt(approve?"Optional approval note:":"Reason for rejection (optional):")||null;
   const {error}=await sb.rpc("loyalty_review_stamp_request",{p_request_id:id,p_approve:approve,p_note:note});
