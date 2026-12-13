@@ -157,7 +157,7 @@ html[dir="ltr"] .coffee-juice{direction:ltr}
 </main>
 <script src="./supabase-config.js"></script>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const $=id=>document.getElementById(id);
 
 const translations={
@@ -194,7 +194,7 @@ function setup(){
  if(typeof createClient!=="function"){status(pageLang==="ar"?"تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت ثم حدّث الصفحة.":"Could not load the connection library. Check your internet and refresh.");return;}
  try{
   sb=createClient(supabaseUrl,supabaseKey,{auth:{storageKey:"bsfreshjuices-customer-auth"}});
-  sb.auth.getSession().then(({data,error})=>{if(error)status(tr("connection"));else if(data.session)loadCard();}).catch(()=>status(tr("connection")));
+  sb.auth.getSession().then(({data,error})=>{if(error){console.error("Supabase session check:",error);status((pageLang==="ar"?"فشل فحص الجلسة: ":"Session check failed: ")+(error.message||error));}else if(data.session)loadCard();}).catch(error=>{console.error("Supabase session check:",error);status((pageLang==="ar"?"تعذّر فحص الجلسة: ":"Session check failed: ")+(error.message||error));});
  }catch(error){console.error("Supabase initialization failed",error);sb=null;status((pageLang==="ar"?"فشل تهيئة الاتصال: ":"Connection setup failed: ")+(error.message||error));}
 }
 $("sendCode").onclick=async()=>{
@@ -202,7 +202,7 @@ $("sendCode").onclick=async()=>{
  if(fullName.length<2){status(tr("invalidName"));return;}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status(tr("invalidEmail"));return;}
  pendingFullName=fullName;
- if(!sb){status(tr("connection"));return;}
+ if(!sb){status(pageLang==="ar"?"عميل Supabase لم يتم إنشاؤه. أعد تحميل الصفحة.":"Supabase client was not initialized. Reload the page.");return;}
  $("sendCode").disabled=true;status(tr("sendProgress"));
  try{
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
