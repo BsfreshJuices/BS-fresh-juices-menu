@@ -206,7 +206,7 @@ async function loadLoyalty(){
     $("loyaltyProgramState").textContent=x.is_active?"Active":"Paused";
     $("loyaltyRequestList").innerHTML=requests.data.length?requests.data.map(q=>{
       const c=q.loyalty_customers||{};
-      return '<div class="loyalty-row"><div><b>'+esc(c.email||"Customer")+'</b><small>'+esc(c.email||"")+' · '+new Date(q.requested_at).toLocaleString()+'</small></div><div class="loyalty-actions"><button onclick="reviewLoyaltyRequest(\''+q.id+'\',true)">Approve +1</button><button class="danger" onclick="reviewLoyaltyRequest(\''+q.id+'\',false)">Reject</button></div></div>';
+      return '<div class="loyalty-row"><div><b>'+esc(c.email||"Customer")+'</b><small>'+new Date(q.requested_at).toLocaleString()+'</small></div><div class="loyalty-actions"><button onclick="reviewLoyaltyRequest(\''+q.id+'\',true)">Approve +1</button><button class="danger" onclick="reviewLoyaltyRequest(\''+q.id+'\',false)">Reject</button></div></div>';
     }).join(""):'<p class="muted">No pending requests / لا توجد طلبات معلّقة.</p>';
     await loadLoyaltyCustomers();
     await loadLoyaltyHistory();
@@ -220,7 +220,7 @@ async function loadLoyaltyCustomers(){
   const {data,error}=await query;
   if(error){$("loyaltyCustomerList").textContent=error.message;return;}
   loyaltyCustomersCache=data||[];
-  $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.email)+'</b><small>'+esc(c.email||"")+' · '+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
+  $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.email)+'</b><small>'+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
 }
 window.openLoyaltyCustomer=id=>{
   const c=loyaltyCustomersCache.find(x=>x.id===id);if(!c)return;loyaltySelectedCustomer=id;
