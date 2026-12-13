@@ -168,20 +168,22 @@ let pageLang="ar";
 function tr(key){return translations[pageLang][key]||translations.ar[key]||key;}
 function applyPageLanguage(){
  const en=pageLang==="en";
- document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+ document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";document.body.dir=en?"ltr":"rtl";
  $("language").textContent=tr("switch");
+ set("header p",en?"JUICES · COFFEE · FRESH DRINKS":"عصائر · قهوة · مشروبات طازجة");
  $("authCard").querySelector("h2").textContent=tr("authTitle");
  $("authCard").querySelector(".muted").textContent=tr("authIntro");
  $("fullName").previousElementSibling.textContent=tr("fullName");$("fullName").placeholder=tr("namePlaceholder");
- $("email").previousElementSibling.textContent=tr("email");
+ $("email").previousElementSibling.textContent=tr("email");$("email").placeholder="name@example.com";
  $("sendCode").textContent=tr("send");$("code").previousElementSibling.textContent=tr("codeLabel");$("code").placeholder=tr("codePlaceholder");
  $("verifyCode").textContent=tr("verify");$("backEmail").textContent=tr("changeEmail");
- $("authStatus").textContent=tr("start");
+ if(["أدخل إيميلك للبدء.","Enter your email to get started."].includes($("authStatus").textContent))$("authStatus").textContent=tr("start");
  $(".membership-heading h2").textContent=tr("membership");$(".membership-heading .sub-eyebrow").textContent=tr("tagline");
  $("signOut").textContent=tr("logout");$(".reward-kicker").textContent=tr("reward");
- $("requestStamp").textContent=tr("requestButton");
- $("requestStamp").nextElementSibling.textContent=tr("review");
+ $("requestStamp").textContent=tr("requestButton");$("requestStamp").nextElementSibling.textContent=tr("review");
  $(".coffee-juice span:last-child").textContent=tr("coffee");
+ const historyTitle=$("rewardHistory").querySelector("h3");if(historyTitle)historyTitle.textContent=en?"Reward history":"سجل المكافآت";
  $("loyaltyCard").style.direction=en?"ltr":"rtl";
 }
 $("language").addEventListener("click",()=>{pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage();if(customer&&settings)renderCard();});
@@ -269,7 +271,7 @@ async function renderCard(){
   const latestReward=rewardEvents?.[0],latestStamp=newStampEvents?.[0];
   const showReward=!!latestReward&&(!latestStamp||new Date(latestReward.created_at)>new Date(latestStamp.created_at));
   $("rewardHistory").hidden=!showReward;
-  $("rewardHistoryItems").innerHTML=showReward?'<div class="reward-item"><strong>🎉 تم صرف مكافأتك بنجاح!</strong><br>شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚<span class="reward-date">'+new Date(latestReward.created_at).toLocaleString("ar-LB",{dateStyle:"medium",timeStyle:"short"})+'</span></div>':"";
+  $("rewardHistoryItems").innerHTML=showReward?'<div class="reward-item"><strong>🎉 '+(pageLang==="ar"?"تم صرف مكافأتك بنجاح!":"Your reward has been redeemed!")+'</strong><br>'+(pageLang==="ar"?"شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚":"Thank you for choosing BS Fresh Juices. We hope you enjoyed your free drink. We look forward to your next reward! 💚")+'<span class="reward-date">'+new Date(latestReward.created_at).toLocaleString(pageLang==="ar"?"ar-LB":"en-US",{dateStyle:"medium",timeStyle:"short"})+'</span></div>':"";
  }
  const minimum=Number(settings.min_purchase_lbp||0);
  $("minimumPurchase").hidden=minimum<=0;
