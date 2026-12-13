@@ -128,11 +128,15 @@ async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?"filled":"")+'">'+(i<stamps?"✓":(i+1))+'</div>').join("");
  $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
- const {data:events,error:eventError}=await sb.from("loyalty_stamp_events").select("event_type,delta,created_at,note").eq("customer_id",customer.id).order("created_at",{ascending:false}).limit(10);
- if(eventError){$("rewardHistory").hidden=true;}else{
-  const rewardEvents=(events||[]).filter(e=>e.event_type==="reward_redeemed");
-  $("rewardHistory").hidden=rewardEvents.length===0;
-  $("rewardHistoryItems").innerHTML=rewardEvents.map(e=>'<div class="reward-item"><strong>🎉 تم صرف مكافأتك بنجاح!</strong><br>شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚<span class="reward-date">'+new Date(e.created_at).toLocaleString("ar-LB",{dateStyle:"medium",timeStyle:"short"})+'</span></div>').join("");
+ const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
+  sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
+  sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).in("event_type",["request_approved","manual_add"]).order("created_at",{ascending:false}).limit(1)
+ ]);
+ if(rewardError||stampError){$("rewardHistory").hidden=true;}else{
+  const latestReward=rewardEvents?.[0],latestStamp=newStampEvents?.[0];
+  const showReward=!!latestReward&&(!latestStamp||new Date(latestReward.created_at)>new Date(latestStamp.created_at));
+  $("rewardHistory").hidden=!showReward;
+  $("rewardHistoryItems").innerHTML=showReward?'<div class="reward-item"><strong>🎉 تم صرف مكافأتك بنجاح!</strong><br>شكراً لثقتك بـ BS Fresh Juices. نتمنى تكون استمتعت بمشروبك المجاني، وناطرينك تجمع أختامك للمكافأة الجاية 💚<span class="reward-date">'+new Date(latestReward.created_at).toLocaleString("ar-LB",{dateStyle:"medium",timeStyle:"short"})+'</span></div>':"";
  }
  const minimum=Number(settings.min_purchase_lbp||0);
  $("minimumPurchase").hidden=minimum<=0;
