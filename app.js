@@ -61,10 +61,10 @@ function renderContact(s){
  const section=$("contactSection"),details=$("contactDetails");
  if(!section||!details)return;
  const phone=String(s.contact_phone||"").trim(),whatsapp=String(s.contact_whatsapp||"").trim(),instagram=String(s.contact_instagram||"").trim(),address=tr(s.contact_address_en,s.contact_address_ar);
- const phoneHref=phone.replace(/[^+\\d]/g,"");
+ const phoneHref=phone.replace(/[^+\d]/g,"");
  const waDigits=whatsapp.replace(/\\D/g,"");
  let ig=instagram.replace(/^@/,"").trim();
- const match=ig.match(/^(?:https?:\\/\\/(?:www\\.)?instagram\\.com\\/)?([A-Za-z0-9._]+)\\/?$/i);ig=match?match[1]:"";
+ const match=ig.match(/^(?:https?:\/\/(?:www\\.)?instagram\\.com\/)?([A-Za-z0-9._]+)\/?$/i);ig=match?match[1]:"";
  const rows=[];
  if(phone&&phoneHref)rows.push('<a href="tel:'+escapeAttr(phoneHref)+'">'+escapeHtml(tr("Call: ","اتصال: ")+phone)+'</a>');
  if(waDigits)rows.push('<a href="https://wa.me/'+escapeAttr(waDigits)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>');
