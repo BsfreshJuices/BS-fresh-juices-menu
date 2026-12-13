@@ -167,10 +167,12 @@ const translations={
 };
 let pageLang="ar";
 function tr(key){return translations[pageLang][key]||translations.ar[key]||key;}
-function applyPageLanguage(){
+function applyPageLanguage(previousLang=pageLang){
  const en=pageLang==="en";
+ const oldTexts=translations[previousLang]||translations.ar;
+ const localizeStatus=(el)=>{if(!el)return;const value=el.textContent||"";for(const [key,oldText] of Object.entries(oldTexts)){if(value===oldText){el.textContent=tr(key);return;}if(oldText&&value.startsWith(oldText)){el.textContent=tr(key)+value.slice(oldText.length);return;}}};
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
- document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";document.body.dir=en?"ltr":"rtl";
+ document.documentElement.lang=pageLang;document.documentElement.dir=en?"ltr":"rtl";document.body.dir=en?"ltr":"rtl";document.title=en?"BS Fresh Juices · Loyalty":"BS Fresh Juices · بطاقة الولاء";
  $("language").textContent=tr("switch");
  set("header p",en?"JUICES · COFFEE · FRESH DRINKS":"عصائر · قهوة · مشروبات طازجة");
  $("authCard").querySelector("h2").textContent=tr("authTitle");
@@ -179,7 +181,7 @@ function applyPageLanguage(){
  $("email").previousElementSibling.textContent=tr("email");$("email").placeholder="name@example.com";
  $("sendCode").textContent=tr("send");$("code").previousElementSibling.textContent=tr("codeLabel");$("code").placeholder=tr("codePlaceholder");
  $("verifyCode").textContent=tr("verify");$("backEmail").textContent=tr("changeEmail");
- if(["أدخل إيميلك للبدء.","Enter your email to get started."].includes($("authStatus").textContent))$("authStatus").textContent=tr("start");
+ localizeStatus($("authStatus"));localizeStatus($("cardStatus"));
  $(".membership-heading h2").textContent=tr("membership");$(".membership-heading .sub-eyebrow").textContent=tr("tagline");
  $("signOut").textContent=tr("logout");$(".reward-kicker").textContent=tr("reward");
  $("requestStamp").textContent=tr("requestButton");$("requestStamp").nextElementSibling.textContent=tr("review");
@@ -187,9 +189,10 @@ function applyPageLanguage(){
  $("loyaltyFooter").textContent=tr("footer");
  if(customer)$("customerName").textContent=tr("welcome")+(customer.full_name||tr("friend"));
  const historyTitle=$("rewardHistory").querySelector("h3");if(historyTitle)historyTitle.textContent=en?"Reward history":"سجل المكافآت";
+ const rewardStamp=$("stamps").querySelector(".reward-stamp");if(rewardStamp)rewardStamp.setAttribute("aria-label",en?"Reward":"مكافأة");
  $("loyaltyCard").style.direction=en?"ltr":"rtl";
 }
-$("language").addEventListener("click",()=>{pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage();if(customer&&settings)renderCard();});
+$("language").addEventListener("click",()=>{const previousLang=pageLang;pageLang=pageLang==="ar"?"en":"ar";applyPageLanguage(previousLang);if(customer&&settings)renderCard();});
 let sb=null,sbInitError="",customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null,pendingFullName="";const REQUEST_COOLDOWN_MS=30*60*1000;
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -264,7 +267,7 @@ function startCooldownTicker(){
 }
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
- $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="Reward">✦</div>`;
+ $("stamps").innerHTML=Array.from({length:required},(_,i)=>`<div class="stamp ${i<stamps?"filled":""}">${i<stamps?"✓":i+1}</div>`).join("")+`<div class="stamp reward-stamp ${stamps>=required?"filled":""}" aria-label="${pageLang==="ar"?"مكافأة":"Reward"}">✦</div>`;
  $("reward").textContent=(pageLang==="ar"?(settings.reward_name_ar||"مشروب مجاني"):(settings.reward_name_en||"Free drink"))+" · "+stamps+" / "+required;
  const [{data:rewardEvents,error:rewardError},{data:newStampEvents,error:stampError}]=await Promise.all([
   sb.from("loyalty_stamp_events").select("created_at").eq("customer_id",customer.id).eq("event_type","reward_redeemed").order("created_at",{ascending:false}).limit(1),
@@ -293,7 +296,7 @@ $("requestStamp").onclick=async()=>{
  $("requestStamp").disabled=true;
  try{
   const {error}=await sb.from("loyalty_stamp_requests").insert({customer_id:customer.id,status:"pending"});
-  if(error){status(error.code==="23505"?tr("already"):error.message,"cardStatus");await renderCard();return;}
+  if(error){status(error.code==="23505"?tr("already"):tr("requestError")+error.message,"cardStatus");await renderCard();return;}
   status(tr("requestSent"),"cardStatus");await renderCard();
  }catch(e){status(tr("requestError")+(e.message||"")+". "+tr("requestWaitHint"),"cardStatus");await renderCard();}
  finally{updateRequestButton();}
