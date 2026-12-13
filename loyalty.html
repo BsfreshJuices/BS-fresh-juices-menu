@@ -158,9 +158,8 @@ html[dir="ltr"] .coffee-juice{direction:ltr}
 </section>
 </main>
 <script src="./supabase-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const createClient=window.supabase?.createClient;
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const $=id=>document.getElementById(id);
 
 const translations={
