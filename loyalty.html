@@ -220,7 +220,7 @@ $("sendCode").onclick=async()=>{
  if(!sb){status((pageLang==="ar"?"تعذّر إنشاء اتصال Supabase: ":"Could not initialize Supabase: ")+(sbInitError||"No initialization error was captured."));return;}
  $("sendCode").disabled=true;status(tr("sendProgress"));
  try{
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://bsfreshjuices.github.io/BS-fresh-juices-menu/loyalty.html"}});
   if(error){status(tr("sendError")+error.message);return;}
   $("emailStep").hidden=true;$("codeStep").hidden=false;status(tr("sent"));
  }catch(e){status(tr("sendError")+(e.message||e));}
