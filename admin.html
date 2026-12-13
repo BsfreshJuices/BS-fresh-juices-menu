@@ -75,8 +75,8 @@ button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a83
   </section>
   <section class="loyalty-view" id="loyaltyCustomers" hidden>
     <h3>Customer directory · سجل الزبائن</h3>
-    <label>Search by name or phone · بحث بالاسم أو الهاتف</label>
-    <input id="loyaltyCustomerSearch" placeholder="Type a name or phone number">
+    <label>Search by email · البحث بالإيميل</label>
+    <input id="loyaltyCustomerSearch" placeholder="Type an email address">
     <div id="loyaltyCustomerList"></div>
     <div id="loyaltyCustomerDetail" class="editbox" hidden></div>
   </section>
@@ -192,7 +192,7 @@ async function loadLoyalty(){
     const [settings,customers,requests]=await Promise.all([
       sb.from("loyalty_settings").select("*").eq("id",1).single(),
       sb.from("loyalty_customers").select("id",{count:"exact",head:true}),
-      sb.from("loyalty_stamp_requests").select("id,status,requested_at,customer_id,loyalty_customers(full_name,phone,stamps)").eq("status","pending").order("requested_at",{ascending:false}).limit(100)
+      sb.from("loyalty_stamp_requests").select("id,status,requested_at,customer_id,loyalty_customers(email,stamps)").eq("status","pending").order("requested_at",{ascending:false}).limit(100)
     ]);
     if(settings.error)throw settings.error;if(customers.error)throw customers.error;if(requests.error)throw requests.error;
     const x=settings.data;
@@ -206,7 +206,7 @@ async function loadLoyalty(){
     $("loyaltyProgramState").textContent=x.is_active?"Active":"Paused";
     $("loyaltyRequestList").innerHTML=requests.data.length?requests.data.map(q=>{
       const c=q.loyalty_customers||{};
-      return '<div class="loyalty-row"><div><b>'+esc(c.full_name||"Customer")+'</b><small>'+esc(c.phone||"No phone")+' · '+new Date(q.requested_at).toLocaleString()+'</small></div><div class="loyalty-actions"><button onclick="reviewLoyaltyRequest(\''+q.id+'\',true)">Approve +1</button><button class="danger" onclick="reviewLoyaltyRequest(\''+q.id+'\',false)">Reject</button></div></div>';
+      return '<div class="loyalty-row"><div><b>'+esc(c.email||"Customer")+'</b><small>'+esc(c.email||"")+' · '+new Date(q.requested_at).toLocaleString()+'</small></div><div class="loyalty-actions"><button onclick="reviewLoyaltyRequest(\''+q.id+'\',true)">Approve +1</button><button class="danger" onclick="reviewLoyaltyRequest(\''+q.id+'\',false)">Reject</button></div></div>';
     }).join(""):'<p class="muted">No pending requests / لا توجد طلبات معلّقة.</p>';
     await loadLoyaltyCustomers();
     await loadLoyaltyHistory();
@@ -215,17 +215,17 @@ async function loadLoyalty(){
 }
 async function loadLoyaltyCustomers(){
   const q=$("loyaltyCustomerSearch").value.trim().replace(/[,%()]/g,"");
-  let query=sb.from("loyalty_customers").select("*").order("full_name").limit(100);
-  if(q)query=query.or("full_name.ilike.%"+q+"%,phone.ilike.%"+q+"%");
+  let query=sb.from("loyalty_customers").select("*").order("email").limit(100);
+  if(q)query=query.ilike("email","%"+q+"%");
   const {data,error}=await query;
   if(error){$("loyaltyCustomerList").textContent=error.message;return;}
   loyaltyCustomersCache=data||[];
-  $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.full_name)+'</b><small>'+esc(c.phone||"No phone")+' · '+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
+  $("loyaltyCustomerList").innerHTML=loyaltyCustomersCache.length?loyaltyCustomersCache.map(c=>'<div class="loyalty-row"><div><b>'+esc(c.email)+'</b><small>'+esc(c.email||"")+' · '+c.stamps+' stamps · '+(c.is_active?"Active":"Disabled")+'</small></div><button class="secondary" onclick="openLoyaltyCustomer(\''+c.id+'\')">Open profile / الملف</button></div>').join(""):'<p class="muted">No customers found / لا يوجد زبائن.</p>';
 }
 window.openLoyaltyCustomer=id=>{
   const c=loyaltyCustomersCache.find(x=>x.id===id);if(!c)return;loyaltySelectedCustomer=id;
   $("loyaltyCustomerDetail").hidden=false;
-  $("loyaltyCustomerDetail").innerHTML='<h3>'+esc(c.full_name)+'</h3><p class="muted">'+esc(c.phone||"No phone")+' · '+c.stamps+' stamps</p><div class="grid"><div><label>Stamp adjustment (+/-)</label><input id="loyaltyAdjustDelta" type="number" min="-100" max="100" value="1"></div><div><label>Reason / السبب</label><input id="loyaltyAdjustNote" placeholder="Purchase correction, etc."></div></div><button id="loyaltyAdjustButton">Apply adjustment / تعديل الأختام</button><button class="secondary" id="loyaltyRedeemButton">Redeem reward / صرف المكافأة</button><button class="secondary" id="loyaltyToggleCustomer">'+(c.is_active?"Disable customer":"Enable customer")+'</button>';
+  $("loyaltyCustomerDetail").innerHTML='<h3>'+esc(c.email)+'</h3><p class="muted">'+esc(c.email||"")+' · '+c.stamps+' stamps</p><div class="grid"><div><label>Stamp adjustment (+/-)</label><input id="loyaltyAdjustDelta" type="number" min="-100" max="100" value="1"></div><div><label>Reason / السبب</label><input id="loyaltyAdjustNote" placeholder="Purchase correction, etc."></div></div><button id="loyaltyAdjustButton">Apply adjustment / تعديل الأختام</button><button class="secondary" id="loyaltyRedeemButton">Redeem reward / صرف المكافأة</button><button class="secondary" id="loyaltyToggleCustomer">'+(c.is_active?"Disable customer":"Enable customer")+'</button>';
   $("loyaltyAdjustButton").onclick=async()=>{
     const delta=Number($("loyaltyAdjustDelta").value),note=$("loyaltyAdjustNote").value.trim();
     if(!Number.isInteger(delta)||delta===0||Math.abs(delta)>100){alert("Enter a whole number between -100 and 100, excluding zero.");return;}
@@ -249,11 +249,11 @@ window.reviewLoyaltyRequest=async(id,approve)=>{
   if(error){loyaltySay(error.message);return;}loyaltySay(approve?"Request approved; one stamp added.":"Request rejected.");await loadLoyalty();
 };
 async function loadLoyaltyHistory(){
-  const {data,error}=await sb.from("loyalty_stamp_events").select("*,loyalty_customers(full_name,phone)").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await sb.from("loyalty_stamp_events").select("*,loyalty_customers(email)").order("created_at",{ascending:false}).limit(100);
   if(error){$("loyaltyHistoryList").textContent=error.message;return;}
   $("loyaltyHistoryList").innerHTML=data.length?data.map(e=>{
     const c=e.loyalty_customers||{},kind={request_approved:"Request approved",manual_add:"Manual stamp addition",manual_remove:"Manual stamp removal",reward_redeemed:"Reward redeemed"}[e.event_type]||e.event_type;
-    return '<div class="loyalty-row"><div><b>'+esc(c.full_name||"Customer")+' · '+(e.delta>0?"+":"")+e.delta+'</b><small>'+esc(kind)+' · '+new Date(e.created_at).toLocaleString()+(e.note?" · "+esc(e.note):"")+'</small></div></div>';
+    return '<div class="loyalty-row"><div><b>'+esc(c.email||"Customer")+' · '+(e.delta>0?"+":"")+e.delta+'</b><small>'+esc(kind)+' · '+new Date(e.created_at).toLocaleString()+(e.note?" · "+esc(e.note):"")+'</small></div></div>';
   }).join(""):'<p class="muted">No stamp history yet.</p>';
 }
 $("refreshLoyalty").onclick=loadLoyalty;
