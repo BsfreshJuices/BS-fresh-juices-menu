@@ -36,7 +36,7 @@ begin
   insert into public.loyalty_customers(user_id, email, full_name)
   values (auth.uid(), v_email, v_name)
   on conflict (user_id) do update
-    set full_name = coalesce(excluded.full_name, public.loyalty_customers.full_name),
+    set full_name = coalesce(excluded.full_name, loyalty_customers.full_name),
         email = excluded.email,
         updated_at = now();
 
