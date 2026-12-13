@@ -202,15 +202,15 @@ $("sendCode").onclick=async()=>{
  $("sendCode").disabled=true;status(tr("sendProgress"));
  try{
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://raw.githack.com/BsfreshJuices/BS-fresh-juices-menu/loyalty-test/loyalty.html"}});
-  if(error){status("تعذّر إرسال الرمز: "+error.message);return;}
+  if(error){status(tr("sendError")+error.message);return;}
   $("emailStep").hidden=true;$("codeStep").hidden=false;status(tr("sent"));
- }catch(e){status("تعذّر الاتصال لإرسال الرمز: "+(e.message||e));}
+ }catch(e){status(tr("sendError")+(e.message||e));}
  finally{$("sendCode").disabled=false;}
 };
 $("verifyCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("code").value.trim();
  if(!token){status(tr("missingCode"));return;}
- if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
+ if(!sb){status(tr("connection"));return;}
  $("verifyCode").disabled=true;status(tr("verifyProgress"));
  try{
   const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
@@ -219,13 +219,13 @@ $("verifyCode").onclick=async()=>{
  }catch(e){status("تعذّر التحقق من الرمز: "+(e.message||e));}
  finally{$("verifyCode").disabled=false;}
 };
-$("backEmail").onclick=()=>{$("emailStep").hidden=false;$("codeStep").hidden=true;status("أدخل الإيميل الصحيح.");};
+$("backEmail").onclick=()=>{$("emailStep").hidden=false;$("codeStep").hidden=true;status(pageLang==="ar"?"أدخل الإيميل الصحيح.":"Enter the correct email address.");};
 async function loadCard(fullName=null){
  $("authCard").hidden=true;
  const reg=await sb.rpc("loyalty_register_customer",{p_full_name:fullName});
- if(reg.error){$("authCard").hidden=false;status("تعذّر تفعيل البطاقة: "+reg.error.message);return;}
+ if(reg.error){$("authCard").hidden=false;status(tr("activateError")+reg.error.message);return;}
  customer=reg.data;
- if(!customer.is_active){$("authCard").hidden=false;status("هذه البطاقة موقوفة حالياً. تواصل مع إدارة المحل.");return;}
+ if(!customer.is_active){$("authCard").hidden=false;status(tr("inactive"));return;}
  const [p,s]=await Promise.all([
   sb.from("loyalty_customers").select("id,email,full_name,stamps,is_active").eq("id",customer.id).single(),
   sb.from("loyalty_settings").select("*").eq("id",1).single()
@@ -250,7 +250,7 @@ function startCooldownTicker(){
   if(!customer||$("loyaltyCard").hidden)return;
   updateRequestButton();
   const remaining=cooldownUntil-Date.now();
-  if(!pending&&remaining>0)status("يمكنك تقديم طلب ختم جديد بعد انتهاء مهلة الانتظار: "+formatWait(remaining),"cardStatus");
+  if(!pending&&remaining>0)status(tr("waitMore")+formatWait(remaining),"cardStatus");
  },1000);
 }
 async function renderCard(){
