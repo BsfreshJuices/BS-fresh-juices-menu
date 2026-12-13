@@ -12,7 +12,7 @@ function publicImage(path){
  return client.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
 }
 function renderCategories(){
- currentCategory=null;document.body.classList.remove("category-open");$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
+ currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").style.display="inline-flex";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
  $("homeHero").hidden=false;$("categoryTitle").hidden=false;
  $("heading").textContent=words[lang].heading;$("description").textContent=words[lang].description;
  $("heroTitle").textContent=words[lang].heroTitle;$("heroText").textContent=words[lang].heroText;
@@ -34,7 +34,7 @@ function renderSoonCountdowns(){
 }
 setInterval(()=>{if(!currentCategory)renderSoonCountdowns();},1000);
 function renderProducts(id){
- currentCategory=id;const cat=cats.find(c=>c.id===id);document.body.classList.add("category-open");$("homeHero").hidden=true;$("categoryTitle").hidden=true;
+ currentCategory=id;const cat=cats.find(c=>c.id===id);document.body.classList.add("category-open");$("loyaltyLink").style.display="none";$("homeHero").hidden=true;$("categoryTitle").hidden=true;
  const validColor=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:f;
  document.documentElement.style.setProperty("--view-primary",validColor(cat?.theme_primary,"#183d32"));
  document.documentElement.style.setProperty("--view-secondary",validColor(cat?.theme_secondary,"#e8eee9"));
