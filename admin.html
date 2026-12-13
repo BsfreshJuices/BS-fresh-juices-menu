@@ -36,7 +36,27 @@ button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a83
 <h2>Admin sign in · تسجيل دخول الإدارة</h2><p class="muted">Use the admin email and password created in Supabase.</p>
 <label>Email / البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
 <label>Password / كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<button id="signIn">Sign in / دخول</button><div id="loginStatus" class="status">Connecting…</div>
+<button id="signIn">Sign in / دخول</button>
+<p class="muted" style="margin:12px 0 4px"><a href="#" id="showRecovery">Forgot password? / نسيت كلمة المرور؟</a></p>
+<div id="recoveryBox" class="editbox" hidden>
+  <h3>Password recovery · استعادة كلمة المرور</h3>
+  <div id="recoveryEmailStep">
+    <label>Admin email / إيميل الإدارة</label><input id="recoveryEmail" type="email" autocomplete="email">
+    <button type="button" id="sendRecoveryCode">Send verification code / إرسال رمز التحقق</button>
+  </div>
+  <div id="recoveryCodeStep" hidden>
+    <label>Verification code / رمز التحقق</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+    <button type="button" id="verifyRecoveryCode">Verify code / تأكيد الرمز</button>
+  </div>
+  <div id="recoveryPasswordStep" hidden>
+    <label>New password / كلمة المرور الجديدة</label><input id="newAdminPassword" type="password" autocomplete="new-password">
+    <label>Confirm new password / تأكيد كلمة المرور</label><input id="confirmAdminPassword" type="password" autocomplete="new-password">
+    <button type="button" id="saveNewAdminPassword">Save new password / حفظ كلمة المرور</button>
+  </div>
+  <button type="button" class="secondary" id="cancelRecovery">Back to sign in / العودة لتسجيل الدخول</button>
+  <div id="recoveryStatus" class="status" aria-live="polite"></div>
+</div>
+<div id="loginStatus" class="status">Connecting…</div>
 </section>
 <section id="app">
 <div class="panel"><div class="item"><div><h2 style="margin:0">Control panel · لوحة التحكم</h2><small id="who"></small></div><button class="secondary" id="signOut">Sign out / خروج</button></div>
@@ -165,6 +185,51 @@ window.editCat=id=>{const c=categories.find(x=>x.id===id);if(!c)return;$("editCa
 window.moveCat=async(id,d)=>{const n=categories.findIndex(x=>x.id===id),j=n+d;if(j<0||j>=categories.length)return;const a=categories[n],b=categories[j];let r=await sb.from("categories").update({sort_order:b.sort_order}).eq("id",a.id);if(r.error){say(r.error.message);return;}r=await sb.from("categories").update({sort_order:a.sort_order}).eq("id",b.id);if(r.error){say(r.error.message);return;}say("Category order updated.");await loadCategories();};
 window.editProd=id=>{const p=products.find(x=>x.id===id);if(!p)return;$("editProdId").value=id;$("editProductCategory").value=p.category_id;$("editProdEn").value=p.name_en||"";$("editProdAr").value=p.name_ar||"";$("editDescEn").value=p.description_en||"";$("editDescAr").value=p.description_ar||"";$("editPrice").value=p.price==null?"":(p.price_lbp!=null?Number(p.price_lbp):Math.round(Number(p.price)*90000));$("editImage").value="";$("currentImage").innerHTML=p.image_path?'<img class="preview" src="'+esc(publicImage(p.image_path))+'" alt="Current product image">':'<span class="muted">No image</span>';$("prodEditor").hidden=false;$("prodEditor").scrollIntoView({behavior:"smooth",block:"center"});};
 window.moveProd=async(id,d)=>{const p=products.find(x=>x.id===id);if(!p)return;const same=products.filter(x=>x.category_id===p.category_id),n=same.findIndex(x=>x.id===id),other=same[n+d];if(!other)return;let r=await sb.from("products").update({sort_order:other.sort_order}).eq("id",p.id);if(r.error){say(r.error.message);return;}r=await sb.from("products").update({sort_order:p.sort_order}).eq("id",other.id);if(r.error){say(r.error.message);return;}say("Product order updated.");await loadProducts();};
+let recoveryEmailAddress="",recoveryVerified=false;
+$("showRecovery").onclick=e=>{e.preventDefault();$("recoveryBox").hidden=false;$("recoveryEmail").value=$("email").value.trim();$("recoveryStatus").textContent="";$("recoveryEmailStep").hidden=false;$("recoveryCodeStep").hidden=true;$("recoveryPasswordStep").hidden=true;};
+$("cancelRecovery").onclick=()=>{$("recoveryBox").hidden=true;$("recoveryStatus").textContent="";};
+$("sendRecoveryCode").onclick=async()=>{
+  const email=$("recoveryEmail").value.trim().toLowerCase();
+  if(!email){say("Enter your admin email first.","recoveryStatus");return;}
+  $("sendRecoveryCode").disabled=true;
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email);
+    if(error)throw error;
+    recoveryEmailAddress=email;
+    $("recoveryEmailStep").hidden=true;$("recoveryCodeStep").hidden=false;
+    say("If this email is registered, a recovery code has been sent. Check your inbox and spam folder.","recoveryStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("sendRecoveryCode").disabled=false;}
+};
+$("verifyRecoveryCode").onclick=async()=>{
+  const token=$("recoveryCode").value.trim();
+  if(!token){say("Enter the verification code from your email.","recoveryStatus");return;}
+  $("verifyRecoveryCode").disabled=true;
+  try{
+    const {error}=await sb.auth.verifyOtp({email:recoveryEmailAddress,token,type:"recovery"});
+    if(error)throw error;
+    recoveryVerified=true;
+    $("recoveryCodeStep").hidden=true;$("recoveryPasswordStep").hidden=false;
+    say("Email verified. Choose your new password.","recoveryStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("verifyRecoveryCode").disabled=false;}
+};
+$("saveNewAdminPassword").onclick=async()=>{
+  const password=$("newAdminPassword").value,confirmPassword=$("confirmAdminPassword").value;
+  if(!recoveryVerified){say("Verify the email code first.","recoveryStatus");return;}
+  if(password.length<8){say("Use a password with at least 8 characters.","recoveryStatus");return;}
+  if(password!==confirmPassword){say("The two passwords do not match.","recoveryStatus");return;}
+  $("saveNewAdminPassword").disabled=true;
+  try{
+    const {error}=await sb.auth.updateUser({password});
+    if(error)throw error;
+    await sb.auth.signOut();
+    recoveryVerified=false;
+    $("recoveryBox").hidden=true;$("email").value=recoveryEmailAddress;$("password").value="";
+    say("Password updated successfully. Sign in with your new password.","loginStatus");
+  }catch(e){say(e.message||String(e),"recoveryStatus");}
+  finally{$("saveNewAdminPassword").disabled=false;}
+};
 $("signIn").onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)say(error.message,"loginStatus");else await enter(data.user);};
 $("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
 $("addCat").onclick=async()=>{const en=$("catEn").value.trim(),ar=$("catAr").value.trim();if(!en&&!ar){say("Enter the category name in at least one language.");return;}try{const theme=readThemeFields("newCat");const image_path=await uploadImage($("catImage").files[0]);const coming_soon=$("newCatSoon").checked;const launchValue=$("newCatLaunch").value;const launch_at=launchValue?new Date(launchValue).toISOString():null;if(launch_at&& !coming_soon)throw new Error("Enable Coming Soon to use a launch countdown.");const {error}=await sb.from("categories").insert({name_en:en,name_ar:ar,sort_order:categories.length,...theme,image_path,coming_soon,launch_at});if(error)throw error;$("catEn").value=$("catAr").value="";$("catImage").value="";$("newCatSoon").checked=false;$("newCatLaunch").value="";say("Category added.");await loadCategories();}catch(e){say(e.message);}};
