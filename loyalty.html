@@ -45,6 +45,7 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 <p class="muted" id="customerEmail" dir="ltr" style="text-align:left"></p>
 <div class="stamp-grid" id="stamps"></div>
 <div class="reward" id="reward"></div>
+<p class="muted" id="minimumPurchase" hidden></p>
 <div class="status" id="cardStatus"></div>
 <button id="requestStamp">طلب ختم بعد الشراء</button>
 <p class="muted">طلب الختم لا يضيفه تلقائياً؛ تتم مراجعته والموافقة عليه من إدارة BS Fresh Juices.</p>
@@ -64,20 +65,26 @@ function setup(){
 $("sendCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status("أدخل بريداً إلكترونياً صحيحاً.");return;}
+ if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
  $("sendCode").disabled=true;status("عم نرسل رمز التحقق...");
- const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
- $("sendCode").disabled=false;
- if(error){status("تعذّر إرسال الرمز: "+error.message);return;}
- $("emailStep").hidden=true;$("codeStep").hidden=false;status("تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.");
+ try{
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  if(error){status("تعذّر إرسال الرمز: "+error.message);return;}
+  $("emailStep").hidden=true;$("codeStep").hidden=false;status("تم إرسال الرمز. افحص الوارد ومجلد الرسائل غير المرغوب فيها.");
+ }catch(e){status("تعذّر الاتصال لإرسال الرمز: "+(e.message||e));}
+ finally{$("sendCode").disabled=false;}
 };
 $("verifyCode").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("code").value.trim();
  if(!token){status("أدخل رمز التحقق.");return;}
+ if(!sb){status("الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مجدداً.");return;}
  $("verifyCode").disabled=true;status("عم نتحقق من الرمز...");
- const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});
- $("verifyCode").disabled=false;
- if(error){status("الرمز غير صحيح أو انتهت صلاحيته: "+error.message);return;}
- await loadCard();
+ try{
+  const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
+  if(error){status("الرمز غير صحيح أو انتهت صلاحيته: "+error.message);return;}
+  await loadCard();
+ }catch(e){status("تعذّر التحقق من الرمز: "+(e.message||e));}
+ finally{$("verifyCode").disabled=false;}
 };
 $("backEmail").onclick=()=>{$("emailStep").hidden=false;$("codeStep").hidden=true;status("أدخل الإيميل الصحيح.");};
 async function loadCard(){
@@ -99,6 +106,9 @@ async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?"filled":"")+'">'+(i<stamps?"✓":(i+1))+'</div>').join("");
  $("reward").textContent=(settings.reward_name_ar||"مشروب مجاني")+" · "+stamps+" / "+required;
+ const minimum=Number(settings.min_purchase_lbp||0);
+ $("minimumPurchase").hidden=minimum<=0;
+ $("minimumPurchase").textContent=minimum>0?"الحد الأدنى للشراء للحصول على الختم: "+new Intl.NumberFormat("en-US").format(minimum)+" ل.ل. — تتم مراجعة كل طلب من الإدارة.":"";
  const {data,error}=await sb.from("loyalty_stamp_requests").select("id,status,requested_at").eq("customer_id",customer.id).order("requested_at",{ascending:false}).limit(1);
  if(error){status(error.message,"cardStatus");return;}
  pending=data.some(x=>x.status==="pending");
