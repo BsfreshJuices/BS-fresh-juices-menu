@@ -97,7 +97,7 @@ create policy "loyalty settings admin access" on public.loyalty_settings
 for all to authenticated using (public.is_loyalty_admin()) with check (public.is_loyalty_admin());
 drop policy if exists "loyalty settings customer read" on public.loyalty_settings;
 create policy "loyalty settings customer read" on public.loyalty_settings
-for select to authenticated using (is_active = true);
+for select to authenticated using (true);
 
 drop policy if exists "loyalty customers admin access" on public.loyalty_customers;
 create policy "loyalty customers admin access" on public.loyalty_customers
@@ -199,7 +199,7 @@ grant execute on function public.loyalty_review_stamp_request(uuid,boolean,text)
 grant execute on function public.loyalty_adjust_stamps(uuid,integer,text) to authenticated;
 grant execute on function public.loyalty_redeem_reward(uuid) to authenticated;
 
-grant select on public.loyalty_customers to authenticated;
+grant select, update on public.loyalty_customers to authenticated;
 grant select,insert on public.loyalty_stamp_requests to authenticated;
 grant select on public.loyalty_stamp_events to authenticated;
 grant select,update,insert,delete on public.loyalty_settings to authenticated;
