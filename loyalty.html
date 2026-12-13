@@ -54,7 +54,7 @@ button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5;cu
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let sb=null,customer=null,settings=null,pending=false;
+const $=id=>document.getElementById(id);let sb=null,customer=null,settings=null,pending=false,cooldownUntil=0,cooldownTicker=null;const REQUEST_COOLDOWN_MS=30*60*1000;
 function status(t,id="authStatus"){$(id).textContent=t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
@@ -102,6 +102,24 @@ async function loadCard(){
  $("loyaltyCard").hidden=false;$("customerEmail").textContent=customer.email;
  renderCard();
 }
+function formatWait(ms){
+ const total=Math.max(0,Math.ceil(ms/1000)),minutes=Math.floor(total/60),seconds=total%60;
+ return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+function updateRequestButton(){
+ const remaining=Math.max(0,cooldownUntil-Date.now()),cooling=remaining>0;
+ $("requestStamp").disabled=pending||cooling||!settings?.is_active;
+ $("requestStamp").textContent=pending?"لديك طلب قيد المراجعة":cooling?"يمكنك الطلب بعد "+formatWait(remaining):"طلب ختم بعد الشراء";
+}
+function startCooldownTicker(){
+ if(cooldownTicker)clearInterval(cooldownTicker);
+ cooldownTicker=setInterval(()=>{
+  if(!customer||$("loyaltyCard").hidden)return;
+  updateRequestButton();
+  const remaining=cooldownUntil-Date.now();
+  if(!pending&&remaining>0)status("يمكنك تقديم طلب ختم جديد بعد انتهاء مهلة الانتظار: "+formatWait(remaining),"cardStatus");
+ },1000);
+}
 async function renderCard(){
  const required=settings.stamps_required,stamps=customer.stamps;
  $("stamps").innerHTML=Array.from({length:required},(_,i)=>'<div class="stamp '+(i<stamps?"filled":"")+'">'+(i<stamps?"✓":(i+1))+'</div>').join("");
@@ -113,18 +131,20 @@ async function renderCard(){
  if(error){status(error.message,"cardStatus");return;}
  pending=data.some(x=>x.status==="pending");
  const latest=data[0];
- status(latest?.status==="pending"?"طلبك قيد المراجعة.":latest?.status==="approved"?"تمت الموافقة على آخر طلب وإضافة ختم.":latest?.status==="rejected"?"لم تتم الموافقة على آخر طلب. يمكنك تقديم طلب جديد بعد التأكد من الشراء.":"ما عندك طلبات أختام حالياً.","cardStatus");
- $("requestStamp").disabled=pending||!settings.is_active;
- $("requestStamp").textContent=pending?"لديك طلب قيد المراجعة":"طلب ختم بعد الشراء";
+ cooldownUntil=latest?.requested_at?Date.parse(latest.requested_at)+REQUEST_COOLDOWN_MS:0;
+ const remaining=Math.max(0,cooldownUntil-Date.now());
+ status(pending?"طلبك قيد المراجعة.":remaining>0?"تم تسجيل آخر طلب. يمكنك تقديم طلب جديد بعد "+formatWait(remaining)+".":latest?.status==="approved"?"تمت الموافقة على آخر طلب وإضافة ختم.":latest?.status==="rejected"?"لم تتم الموافقة على آخر طلب. يمكنك تقديم طلب جديد الآن بعد التأكد من الشراء.":latest?"انتهت مهلة الانتظار. يمكنك تقديم طلب جديد بعد الشراء.":"ما عندك طلبات أختام حالياً.","cardStatus");
+ updateRequestButton();
+ startCooldownTicker();
 }
 $("requestStamp").onclick=async()=>{
  $("requestStamp").disabled=true;
  try{
   const {error}=await sb.from("loyalty_stamp_requests").insert({customer_id:customer.id,status:"pending"});
   if(error){status(error.code==="23505"?"عندك طلب ختم قيد المراجعة بالفعل.":error.message,"cardStatus");await renderCard();return;}
-  status("وصل طلبك! رح يراجعه فريق BS Fresh Juices.","cardStatus");await renderCard();
- }catch(e){status("تعذّر إرسال طلب الختم بسبب مشكلة اتصال: "+(e.message||e),"cardStatus");}
- finally{$("requestStamp").disabled=pending||!settings?.is_active;}
+  status("وصل طلبك! رح يراجعه فريق BS Fresh Juices. يمكنك تقديم طلب جديد بعد 30 دقيقة.","cardStatus");await renderCard();
+ }catch(e){status((e.message||"تعذّر إرسال طلب الختم.")+" إذا كنت قد أرسلت طلباً مؤخراً، انتظر انتهاء مهلة الـ30 دقيقة.","cardStatus");await renderCard();}
+ finally{updateRequestButton();}
 };
 $("signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
 setup();
