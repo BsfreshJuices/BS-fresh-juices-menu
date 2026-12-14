@@ -4,15 +4,16 @@ const words={
  ar:{switch:"English",loyalty:"بطاقة الولاء",heading:"استكشف قائمتنا",description:"خيارات مختارة بعناية لتجد ما يناسب ذوقك.",categoryTitle:"الأقسام",heroTitle:"نكهات تستحق التجربة",heroText:"مجموعة من المشروبات والنكهات المحضّرة بعناية لتختار ما تحب.",back:"العودة إلى الأقسام →",empty:"قائمتنا قيد التجهيز. زورونا قريباً.",error:"تعذّر تحميل القائمة حالياً. حاولوا مرة أخرى لاحقاً.",soon:"قريباً",days:"ي",hours:"س",minutes:"د",seconds:"ث"}
 };
 const USD_TO_LBP=90000;
-let lang="en",client=null,allProducts=[],currentCategory=null,cats=[],loyaltyVisible=true,contactSettings=null;
+let lang="en",client=null,allProducts=[],currentCategory=null,cats=[],loyaltyVisible=true,contactSettings=null,loyaltyLinkLabels=null;
 function formatPrice(value,exactLbp){const usd=Number(value);if(!Number.isFinite(usd))return "";const lbp=exactLbp!==null&&exactLbp!==undefined?Number(exactLbp):Math.round(usd*USD_TO_LBP);const displayUsd=(lbp/USD_TO_LBP).toFixed(2);return '<div class="price"><span class="price-lbp">' + new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(lbp) + (lang==="ar"?" ل.ل.":" LBP") + '</span><span class="price-usd">$' + displayUsd + '</span></div>';}
 function tr(en,ar){return lang==="ar"?(ar||en):(en||ar);}
+function loyaltyLinkText(){const key=lang==="ar"?"loyalty_link_ar":"loyalty_link_en";return (loyaltyLinkLabels&&String(loyaltyLinkLabels[key]||"").trim())||words[lang].loyalty;}
 function publicImage(path){
  if(!path||!client)return "";
  return client.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
 }
 function renderCategories(){
- currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").textContent=words[lang].loyalty;$("loyaltyLink").style.display=loyaltyVisible?"inline-flex":"none";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
+ currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").textContent=loyaltyLinkText();$("loyaltyLink").style.display=loyaltyVisible?"inline-flex":"none";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
  $("homeHero").hidden=false;$("categoryTitle").hidden=false;
  $("heading").textContent=words[lang].heading;$("description").textContent=words[lang].description;
  $("heroTitle").textContent=words[lang].heroTitle;$("heroText").textContent=words[lang].heroText;
@@ -76,7 +77,7 @@ function renderContact(s){
 }
 function applyLanguage(){
  const t=words[lang];if(contactSettings)renderContact(contactSettings);const contactHeading=$("contactHeading");if(contactHeading)contactHeading.textContent=tr("Contact","تواصل معنا");document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- $("language").textContent=t.switch;$("loyaltyLink").textContent=t.loyalty;$("description").textContent=t.description;$("back").textContent=t.back;
+ $("language").textContent=t.switch;$("loyaltyLink").textContent=loyaltyLinkText();$("description").textContent=t.description;$("back").textContent=t.back;
  if(currentCategory)renderProducts(currentCategory);else renderCategories();
 }
 $("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";applyLanguage();});
@@ -97,7 +98,7 @@ async function start(){
    client.from("products").select("*").eq("is_active",true).order("sort_order").order("created_at")
   ]);
   if(settings.error)throw settings.error;if(categories.error)throw categories.error;if(products.error)throw products.error;
-  if(settings.data){const s=settings.data;contactSettings=s;loyaltyVisible=s.loyalty_visible!==false;renderContact(s);$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
+  if(settings.data){const s=settings.data;contactSettings=s;loyaltyLinkLabels=s;loyaltyVisible=s.loyalty_visible!==false;renderContact(s);$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
   cats=categories.data||[];allProducts=products.data||[];applyLanguage();
  }catch(err){console.error(err);$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';}
 }
