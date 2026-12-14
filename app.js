@@ -27,7 +27,7 @@ function renderCategories(){
   const soonInfo=isSoon?'<span class="soon-info"><span class="soon-badge">'+words[lang].soon+'</span>'+(Number.isFinite(launch)?'<span class="soon-countdown" data-launch="'+escapeAttr(c.launch_at)+'"></span>':'')+'</span>':'';
   return '<button class="category'+(isSoon?' coming-soon':'')+'" type="button" '+(isSoon?'disabled':'data-cat="'+c.id+'"')+'>'+photo+'<span class="category-name"><span>'+escapeHtml(tr(c.name_en,c.name_ar))+'</span>'+(isSoon?'':'<span class="category-arrow">›</span>')+'</span>'+soonInfo+'</button>';
  }).join("")+'</div>';
- document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>renderProducts(b.dataset.cat)));renderSoonCountdowns();
+ document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cat;history.pushState({bsMenu:"category",id},"","#category-"+encodeURIComponent(id));renderProducts(id);}));renderSoonCountdowns();
 }
 function renderSoonCountdowns(){
  let expired=false;document.querySelectorAll("[data-launch]").forEach(el=>{const target=Date.parse(el.dataset.launch);const diff=target-Date.now();if(diff<=0){expired=true;return;}let s=Math.floor(diff/1000);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;const pad=n=>String(n).padStart(2,"0");el.textContent=lang==="ar"?d+" "+words.ar.days+"  "+pad(h)+" "+words.ar.hours+"  "+pad(m)+" "+words.ar.minutes+"  "+pad(s)+" "+words.ar.seconds:d+" "+words.en.days+"  "+pad(h)+" "+words.en.hours+"  "+pad(m)+" "+words.en.minutes+"  "+pad(s)+" "+words.en.seconds;});if(expired)renderCategories();
@@ -80,7 +80,12 @@ function applyLanguage(){
  if(currentCategory)renderProducts(currentCategory);else renderCategories();
 }
 $("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";applyLanguage();});
-$("back").addEventListener("click",renderCategories);
+history.replaceState({bsMenu:"home"},"",location.pathname+location.search);
+window.addEventListener("popstate",event=>{
+ if(event.state&&event.state.bsMenu==="category"&&event.state.id){renderProducts(event.state.id);}
+ else{renderCategories();}
+});
+$("back").addEventListener("click",()=>{if(currentCategory)history.back();else renderCategories();});
 $("year").textContent=new Date().getFullYear();
 async function start(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';return;}
