@@ -12,7 +12,7 @@ function publicImage(path){
  return client.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
 }
 function renderCategories(){
- currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").style.display=loyaltyVisible?"inline-flex":"none";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
+ currentCategory=null;document.body.classList.remove("category-open");$("loyaltyLink").textContent=words[lang].loyalty;$("loyaltyLink").style.display=loyaltyVisible?"inline-flex":"none";$("back").hidden=true;$("categoryHeaderTitle").hidden=true;
  $("homeHero").hidden=false;$("categoryTitle").hidden=false;
  $("heading").textContent=words[lang].heading;$("description").textContent=words[lang].description;
  $("heroTitle").textContent=words[lang].heroTitle;$("heroText").textContent=words[lang].heroText;
