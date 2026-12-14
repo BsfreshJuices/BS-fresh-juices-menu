@@ -61,6 +61,7 @@ function renderContact(s){
  const section=$("contactSection"),details=$("contactDetails");
  if(!section||!details)return;
  const phone=String(s.contact_phone||"").trim(),whatsapp=String(s.contact_whatsapp||"").trim(),instagram=String(s.contact_instagram||"").trim(),address=tr(s.contact_address_en,s.contact_address_ar);
+ const mapsUrl=String(s.contact_maps_url||"").trim();
  const phoneHref=phone.replace(/[^+\d]/g,"");
  const waDigits=whatsapp.replace(/\D/g,"");
  let ig=instagram.replace(/^@/,"").trim();
@@ -69,7 +70,7 @@ function renderContact(s){
  if(phone&&phoneHref)rows.push('<a href="tel:'+escapeAttr(phoneHref)+'">'+escapeHtml(tr("Call: ","اتصال: ")+phone)+'</a>');
  if(waDigits)rows.push('<a href="https://wa.me/'+escapeAttr(waDigits)+'" target="_blank" rel="noopener noreferrer">'+tr("WhatsApp","واتساب")+'</a>');
  if(ig)rows.push('<a href="https://www.instagram.com/'+escapeAttr(ig)+'/" target="_blank" rel="noopener noreferrer">'+tr("Instagram","إنستغرام")+'</a>');
- if(address)rows.push('<span>'+escapeHtml(address)+'</span>');
+ if(address){let safeMapsUrl="";try{const u=new URL(mapsUrl);if(u.protocol==="https:"&&["maps.app.goo.gl","goo.gl","google.com","www.google.com","maps.google.com"].includes(u.hostname.toLowerCase()))safeMapsUrl=u.href;}catch(e){}rows.push(safeMapsUrl?'<a href="'+escapeAttr(safeMapsUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(address)+'</a>':'<span>'+escapeHtml(address)+'</span>');}
  if(!rows.length){section.hidden=true;details.innerHTML="";return;}
  section.hidden=false;details.innerHTML=rows.join("");
 }
