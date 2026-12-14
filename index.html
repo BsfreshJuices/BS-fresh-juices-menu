@@ -9,7 +9,7 @@
 :root{--green:#245B46;--green2:#39765B;--cream:#F7F8F1;--orange:#D5A94F;--ink:#26352D;--view-primary:#183d32;--view-secondary:#e8eee9;--view-accent:#b88a50;--view-bg:#faf9f5}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
 header{background:#FFF4DF;color:#174B19;padding:12px 18px 28px;text-align:center}
-.top{display:flex;direction:ltr;justify-content:flex-end;align-items:center;gap:10px;max-width:1050px;margin:auto}
+.top{position:relative;display:flex;direction:ltr;justify-content:flex-end;align-items:center;gap:10px;max-width:1050px;margin:auto}
 button{font:inherit;cursor:pointer}.lang,.back{background:transparent;color:#174B19;border:1px solid #174B1966;border-radius:24px;padding:8px 14px}
 .brand-lockup{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}.brand-lockup #brandLogo{display:block;max-width:150px;max-height:82px;object-fit:contain;margin:8px auto 4px}.brand-lockup .brand{display:block!important;visibility:visible!important;font-size:clamp(28px,6vw,48px);font-weight:800;letter-spacing:2px;margin:12px 0 6px;line-height:1.15}.brand-lockup .tag{display:block!important;visibility:visible!important;color:#39765B;margin:0;font-size:13px;font-weight:700;letter-spacing:1.5px}
 .tag{color:#39765B;margin:0;font-size:13px;font-weight:700;letter-spacing:1.5px}
@@ -61,7 +61,7 @@ footer{text-align:center;color:#7a857d;font-size:12px;padding:20px}
 .contact-section{max-width:1050px;margin:10px auto 0;padding:22px 16px 8px;text-align:center;border-top:1px solid #e3e9df}.contact-section h2{margin:0 0 12px;color:var(--green);font-size:16px}.contact-details{display:flex;justify-content:center;align-items:center;gap:10px 18px;flex-wrap:wrap;color:#68746c;font-size:13px}.contact-details a{color:var(--green);font-weight:700;text-decoration:none}.contact-details a:hover{text-decoration:underline}.contact-section[hidden]{display:none!important}
 [dir=rtl] body{text-align:right}
 @media(max-width:600px){.home-hero{grid-template-columns:1fr;padding:34px 18px 22px;gap:18px}.hero-gallery{min-height:155px;grid-template-rows:72px 72px}.category-grid{grid-template-columns:1fr 1fr;gap:10px}.category{min-height:155px;padding-top:107px}.category img{height:107px}.category .category-name{padding:11px 10px;font-size:14px}.product img{width:88px;height:88px;flex-basis:88px;margin:8px}.product .info{padding:11px 9px}.products{grid-template-columns:1fr}}
-.loyalty-link{display:inline-flex;align-items:center;justify-content:center;background:#245B46;color:#fff;text-decoration:none;border:1px solid #245B46;border-radius:24px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}.loyalty-link:hover{background:#39765B}
+.loyalty-link{position:absolute;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;background:#245B46;color:#fff;text-decoration:none;border:1px solid #245B46;border-radius:24px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}.loyalty-link:hover{background:#39765B}
 body.category-open #loyaltyLink{display:none!important}
 </style>
 </head>
@@ -80,6 +80,6 @@ body.category-open #loyaltyLink{display:none!important}
 <footer>© <span id="year"></span> <span id="footerBrand">BS Fresh Juices</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./app.js?v=10"></script>
+<script src="./app.js?v=11"></script>
 </body>
 </html>
