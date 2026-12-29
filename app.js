@@ -85,9 +85,9 @@ function sendPreorder(){
   const price=Number(product.price_lbp??product.price*USD_TO_LBP);
   const lineTotal=Number.isFinite(price)?new Intl.NumberFormat("en-US").format(Math.round(price)*entry.qty):"";
   const name=tr(product.name_en,product.name_ar);
-  return lang==="ar"?(i+1)+". "+name+"\\n   الكمية: "+entry.qty+"   السعر: "+lineTotal+" ل.ل.":(i+1)+". "+name+"\\n   Quantity: "+entry.qty+"   Price: "+lineTotal+" LBP";
+  return lang==="ar"?(i+1)+". "+name+"\n   الكمية: "+entry.qty+"   السعر: "+lineTotal+" ل.ل.":(i+1)+". "+name+"\n   Quantity: "+entry.qty+"   Price: "+lineTotal+" LBP";
  });
- const message=lang==="ar"?"🍹 *طلب جديد – BS Fresh Juices*\\n\\nمرحباً، بدي أطلب الأصناف التالية:\\n\\n"+lines.join("\\n\\n")+"\\n\\n━━━━━━━━━━━━\\n💰 *المجموع النهائي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.*\\n\\nشكراً لثقتكم بـ BS Fresh Juices ❤️":"🍹 *New Order – BS Fresh Juices*\\n\\nHello, I'd like to order the following items:\\n\\n"+lines.join("\\n\\n")+"\\n\\n━━━━━━━━━━━━\\n💰 *Grand Total: "+new Intl.NumberFormat("en-US").format(total)+" LBP*\\n\\nThank you for choosing BS Fresh Juices ❤️";
+ const message=lang==="ar"?"🍹 *طلب جديد – BS Fresh Juices*\n\nمرحباً، بدي أطلب الأصناف التالية:\n\n"+lines.join("\n\n")+"\n\n━━━━━━━━━━━━\n💰 *المجموع النهائي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.*\n\nشكراً لثقتكم بـ BS Fresh Juices ❤️":"🍹 *New Order – BS Fresh Juices*\n\nHello, I'd like to order the following items:\n\n"+lines.join("\n\n")+"\n\n━━━━━━━━━━━━\n💰 *Grand Total: "+new Intl.NumberFormat("en-US").format(total)+" LBP*\n\nThank you for choosing BS Fresh Juices ❤️";
  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
 }
 function renderContact(s){
