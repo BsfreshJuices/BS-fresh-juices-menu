@@ -88,7 +88,8 @@ function sendPreorder(){
   return lang==="ar"?(i+1)+". "+name+"\n   الكمية: "+entry.qty+"   السعر: "+lineTotal+" ل.ل.":(i+1)+". "+name+"\n   Quantity: "+entry.qty+"   Price: "+lineTotal+" LBP";
  });
  const message=lang==="ar"?"🍹 *طلب جديد – BS Fresh Juices*\n\nمرحباً، بدي أطلب الأصناف التالية:\n\n"+lines.join("\n\n")+"\n\n━━━━━━━━━━━━\n💰 *المجموع النهائي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.*\n\nشكراً لثقتكم بـ BS Fresh Juices ❤️":"🍹 *New Order – BS Fresh Juices*\n\nHello, I'd like to order the following items:\n\n"+lines.join("\n\n")+"\n\n━━━━━━━━━━━━\n💰 *Grand Total: "+new Intl.NumberFormat("en-US").format(total)+" LBP*\n\nThank you for choosing BS Fresh Juices ❤️";
- window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
+ window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank");
+ cart=[];saveCart();renderCart();closeCart();
 }
 function renderContact(s){
  const section=$("contactSection"),details=$("contactDetails");
