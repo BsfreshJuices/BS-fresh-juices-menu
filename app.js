@@ -79,10 +79,15 @@ function renderCart(){
 }
 function sendPreorder(){
  const items=cart.map(x=>({entry:x,product:cartProduct(x.id)})).filter(x=>x.product);if(!items.length){alert(words[lang].cartEmpty);return;}
- let wa=String(whatsappNumber||"").replace(/\\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);if(!wa){alert(words[lang].noWhatsapp);return;}
- const lines=items.map(({entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return "- "+tr(product.name_en,product.name_ar)+" × "+entry.qty+(Number.isFinite(price)?" — "+new Intl.NumberFormat("en-US").format(Math.round(price)*entry.qty)+" LBP":"");});
+ let wa=String(whatsappNumber||"").replace(/\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);if(!wa){alert(words[lang].noWhatsapp);return;}
  const total=items.reduce((sum,{entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return sum+(Number.isFinite(price)?Math.round(price)*entry.qty:0);},0);
- const message=lang==="ar"?"طلب جديد من منيو BS Fresh Juices\\n\\n"+lines.join("\\n")+"\\n\\nالمجموع: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.":"New order from BS Fresh Juices menu\\n\\n"+lines.join("\\n")+"\\n\\nTotal: "+new Intl.NumberFormat("en-US").format(total)+" LBP";
+ const lines=items.map(({entry,product},i)=>{
+  const price=Number(product.price_lbp??product.price*USD_TO_LBP);
+  const lineTotal=Number.isFinite(price)?new Intl.NumberFormat("en-US").format(Math.round(price)*entry.qty):"";
+  const name=tr(product.name_en,product.name_ar);
+  return lang==="ar"?(i+1)+". "+name+"\\n   الكمية: "+entry.qty+"   السعر: "+lineTotal+" ل.ل.":(i+1)+". "+name+"\\n   Quantity: "+entry.qty+"   Price: "+lineTotal+" LBP";
+ });
+ const message=lang==="ar"?"🍹 *طلب جديد – BS Fresh Juices*\\n\\nمرحباً، بدي أطلب الأصناف التالية:\\n\\n"+lines.join("\\n\\n")+"\\n\\n━━━━━━━━━━━━\\n💰 *المجموع النهائي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.*\\n\\nشكراً لثقتكم بـ BS Fresh Juices ❤️":"🍹 *New Order – BS Fresh Juices*\\n\\nHello, I'd like to order the following items:\\n\\n"+lines.join("\\n\\n")+"\\n\\n━━━━━━━━━━━━\\n💰 *Grand Total: "+new Intl.NumberFormat("en-US").format(total)+" LBP*\\n\\nThank you for choosing BS Fresh Juices ❤️";
  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
 }
 function renderContact(s){
