@@ -16,24 +16,23 @@ function closeCart(){$("cartOverlay").classList.remove("open");$("cartOverlay").
 function renderCart(){
  const labels=words[lang],items=cart.map(x=>({entry:x,product:cartProduct(x.id)})).filter(x=>x.product);
  const host=$("cartItems"),checkout=$("cartCheckout");if(!host||!checkout)return;
- if(!items.length){host.innerHTML='<div class="cart-empty">' + labels.cartEmpty + '</div>';checkout.hidden=true;updateCartBadge();return;}
+ if(!items.length){host.innerHTML='<div class="cart-empty">'+labels.cartEmpty+'</div>';checkout.hidden=true;updateCartBadge();return;}
  checkout.hidden=false;let total=0;
  host.innerHTML=items.map(({entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);const line=Number.isFinite(price)?Math.round(price)*entry.qty:null;if(line!==null)total+=line;return '<div class="cart-line"><div><strong>'+escapeHtml(tr(product.name_en,product.name_ar))+'</strong><small>'+(line!==null?new Intl.NumberFormat("en-US").format(Math.round(price))+' × '+entry.qty:'× '+entry.qty)+'</small></div><div class="qty-control"><button type="button" data-qty="-1" data-id="'+escapeAttr(product.id)+'" aria-label="Decrease">−</button><b>'+entry.qty+'</b><button type="button" data-qty="1" data-id="'+escapeAttr(product.id)+'" aria-label="Increase">+</button></div></div>';}).join("");
  $("cartTotal").textContent=new Intl.NumberFormat("en-US").format(total)+(lang==="ar"?" ل.ل.":" LBP");
  host.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>changeCartQty(b.dataset.id,Number(b.dataset.qty))));
- $("cartTitle").textContent=labels.cartTitle;$("totalLabel").textContent=labels.total;$("customerNameLabel").textContent=labels.name;$("customerPhoneLabel").textContent=labels.phone;$("pickupTimeLabel").textContent=labels.pickup;$("orderNoteLabel").textContent=labels.notes;$("orderHint").textContent=labels.orderHint;$("sendOrder").textContent=labels.sendOrder;
+ $("cartTitle").textContent=labels.cartTitle;$("totalLabel").textContent=labels.total;$("orderHint").textContent=labels.orderHint;$("sendOrder").textContent=labels.sendOrder;
  $("whatsappWarning").hidden=!!whatsappNumber;$("whatsappWarning").textContent=labels.noWhatsapp;
  updateCartBadge();
 }
 function sendPreorder(){
- const name=$("orderName").value.trim(),phone=$("orderPhone").value.trim(),pickup=$("pickupTime").value,note=$("orderNote").value.trim();
- if(!cart.length){alert(words[lang].cartEmpty);return;}if(!name||!phone||!pickup){alert(words[lang].required);return;}
+ const items=cart.map(x=>({entry:x,product:cartProduct(x.id)})).filter(x=>x.product);
+ if(!items.length){alert(words[lang].cartEmpty);return;}
  let wa=String(whatsappNumber||"").replace(/\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);
  if(!wa){alert(words[lang].noWhatsapp);return;}
- const lines=cart.map(x=>{const p=cartProduct(x.id);if(!p)return null;const n=tr(p.name_en,p.name_ar);const price=Number(p.price_lbp??p.price*USD_TO_LBP);return "- "+n+" × "+x.qty+(Number.isFinite(price)?" — "+new Intl.NumberFormat("en-US").format(Math.round(price)*x.qty)+" LBP":"");}).filter(Boolean);
- const total=cart.reduce((sum,x)=>{const p=cartProduct(x.id);const price=Number(p?.price_lbp??p?.price*USD_TO_LBP);return sum+(Number.isFinite(price)?Math.round(price)*x.qty:0);},0);
- const date=new Date(pickup).toLocaleString(lang==="ar"?"ar-LB":"en-LB");
- const message=lang==="ar"?"طلب مسبق جديد — BS Fresh Juices\nالاسم: "+name+"\nالهاتف: "+phone+"\nوقت الاستلام المطلوب: "+date+"\n\nالأصناف:\n"+lines.join("\n")+"\n\nالمجموع التقريبي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل."+ (note?"\nملاحظات: "+note:"")+"\n\nيرجى تأكيد توفر الطلب والوقت.":"New preorder — BS Fresh Juices\nName: "+name+"\nPhone: "+phone+"\nPreferred pickup: "+date+"\n\nItems:\n"+lines.join("\n")+"\n\nEstimated total: "+new Intl.NumberFormat("en-US").format(total)+" LBP"+(note?"\nNotes: "+note:"")+"\n\nPlease confirm availability and pickup time.";
+ const lines=items.map(({entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return "- "+tr(product.name_en,product.name_ar)+" × "+entry.qty+(Number.isFinite(price)?" — "+new Intl.NumberFormat("en-US").format(Math.round(price)*entry.qty)+" LBP":"");});
+ const total=items.reduce((sum,{entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return sum+(Number.isFinite(price)?Math.round(price)*entry.qty:0);},0);
+ const message=lang==="ar"?"طلب جديد من منيو BS Fresh Juices\n\n"+lines.join("\n")+"\n\nالمجموع: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.":"New order from BS Fresh Juices menu\n\n"+lines.join("\n")+"\n\nTotal: "+new Intl.NumberFormat("en-US").format(total)+" LBP";
  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
 }
 function formatPrice(value,exactLbp){const usd=Number(value);if(!Number.isFinite(usd))return "";const lbp=exactLbp!==null&&exactLbp!==undefined?Number(exactLbp):Math.round(usd*USD_TO_LBP);const displayUsd=(lbp/USD_TO_LBP).toFixed(2);return '<div class="price"><span class="price-lbp">' + new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(lbp) + (lang==="ar"?" ل.ل.":" LBP") + '</span><span class="price-usd">$' + displayUsd + '</span></div>';}
