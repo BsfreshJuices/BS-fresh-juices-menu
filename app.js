@@ -82,8 +82,9 @@ function renderProducts(id){
  '<div class="info"><h3>'+escapeHtml(tr(p.name_en,p.name_ar))+'</h3>'+
  ((tr(p.description_en,p.description_ar))?'<p>'+escapeHtml(tr(p.description_en,p.description_ar))+'</p>':'')+
  (p.price!==null&&p.price!==undefined?formatPrice(p.price,p.price_lbp):'')+
- '</div></article>';
+ '</div><button class="add-order" type="button" data-add-id="'+escapeAttr(p.id)+'">'+words[lang].add+'</button></article>';
  }).join("")+'</div>';
+ document.querySelectorAll("[data-add-id]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.addId)));
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(v){return escapeHtml(v);}
