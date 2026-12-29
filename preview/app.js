@@ -93,7 +93,8 @@ function applyLanguage(){
  if(currentCategory)renderProducts(currentCategory);else renderCategories();
 }
 $("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";applyLanguage();});
-$("back").addEventListener("click",renderCategories);\n$("cartOpen").addEventListener("click",openCart);$("cartClose").addEventListener("click",closeCart);$("cartOverlay").addEventListener("click",e=>{if(e.target===$("cartOverlay"))closeCart();});$("sendOrder").addEventListener("click",sendPreorder);updateCartBadge();
+$("back").addEventListener("click",renderCategories);
+$("cartOpen").addEventListener("click",openCart);$("cartClose").addEventListener("click",closeCart);$("cartOverlay").addEventListener("click",e=>{if(e.target===$("cartOverlay"))closeCart();});$("sendOrder").addEventListener("click",sendPreorder);updateCartBadge();
 $("year").textContent=new Date().getFullYear();
 async function start(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';return;}
