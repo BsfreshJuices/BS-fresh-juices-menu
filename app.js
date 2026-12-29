@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id);
 const words={
- en:{switch:"العربية",loyalty:"Loyalty Membership",heading:"Explore Our Menu",description:"Thoughtfully prepared choices for every taste.",categoryTitle:"Categories",heroTitle:"Find Your Next Favourite.",heroText:"Explore a selection of drinks and flavours, thoughtfully prepared for you.",back:"← Back to categories",empty:"Our menu is being prepared. Please check back soon.",error:"We couldn't load the menu right now. Please try again later.",soon:"COMING SOON",days:"d",hours:"h",minutes:"m",seconds:"s"},
- ar:{switch:"English",loyalty:"بطاقة الولاء",heading:"استكشف قائمتنا",description:"خيارات مختارة بعناية لتجد ما يناسب ذوقك.",categoryTitle:"الأقسام",heroTitle:"نكهات تستحق التجربة",heroText:"مجموعة من المشروبات والنكهات المحضّرة بعناية لتختار ما تحب.",back:"العودة إلى الأقسام →",empty:"قائمتنا قيد التجهيز. زورونا قريباً.",error:"تعذّر تحميل القائمة حالياً. حاولوا مرة أخرى لاحقاً.",soon:"قريباً",days:"ي",hours:"س",minutes:"د",seconds:"ث"}
+ en:{switch:"العربية",loyalty:"Loyalty Membership",heading:"Explore Our Menu",description:"Thoughtfully prepared choices for every taste.",categoryTitle:"Categories",heroTitle:"Find Your Next Favourite.",heroText:"Explore a selection of drinks and flavours, thoughtfully prepared for you.",back:"← Back to categories",empty:"Our menu is being prepared. Please check back soon.",error:"We couldn't load the menu right now. Please try again later.",soon:"COMING SOON",days:"d",hours:"h",minutes:"m",seconds:"s",cartTitle:"Your order",cartEmpty:"Your order is empty.",total:"Total",orderHint:"Your order details will open in WhatsApp.",sendOrder:"Send order on WhatsApp",noWhatsapp:"WhatsApp number is not set. Please contact us directly.",add:"Add to order"},
+ ar:{switch:"English",loyalty:"بطاقة الولاء",heading:"استكشف قائمتنا",description:"خيارات مختارة بعناية لتجد ما يناسب ذوقك.",categoryTitle:"الأقسام",heroTitle:"نكهات تستحق التجربة",heroText:"مجموعة من المشروبات والنكهات المحضّرة بعناية لتختار ما تحب.",back:"العودة إلى الأقسام →",empty:"قائمتنا قيد التجهيز. زورونا قريباً.",error:"تعذّر تحميل القائمة حالياً. حاولوا مرة أخرى لاحقاً.",soon:"قريباً",days:"ي",hours:"س",minutes:"د",seconds:"ث",cartTitle:"طلبك",cartEmpty:"سلة الطلب فارغة.",total:"المجموع",orderHint:"سيتم فتح تفاصيل طلبك عبر واتساب.",sendOrder:"إرسال الطلب عبر واتساب",noWhatsapp:"رقم واتساب غير مضبوط حالياً. يرجى التواصل معنا مباشرة.",add:"أضف إلى الطلب"}
 };
 const USD_TO_LBP=90000;
-let lang="en",client=null,allProducts=[],currentCategory=null,cats=[],loyaltyVisible=true,contactSettings=null,loyaltyLinkLabels=null;
+let lang="en",client=null,allProducts=[],currentCategory=null,cats=[],loyaltyVisible=true,contactSettings=null,loyaltyLinkLabels=null,whatsappNumber="",cart=loadCart();
 function formatPrice(value,exactLbp){const usd=Number(value);if(!Number.isFinite(usd))return "";const lbp=exactLbp!==null&&exactLbp!==undefined?Number(exactLbp):Math.round(usd*USD_TO_LBP);const displayUsd=(lbp/USD_TO_LBP).toFixed(2);return '<div class="price"><span class="price-lbp">' + new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(lbp) + (lang==="ar"?" ل.ل.":" LBP") + '</span><span class="price-usd">$' + displayUsd + '</span></div>';}
 function tr(en,ar){return lang==="ar"?(ar||en):(en||ar);}
 function loyaltyLinkText(){const key=lang==="ar"?"loyalty_link_ar":"loyalty_link_en";return (loyaltyLinkLabels&&String(loyaltyLinkLabels[key]||"").trim())||words[lang].loyalty;}
@@ -53,11 +53,38 @@ function renderProducts(id){
  '<div class="info"><div class="product-badges">'+badges+'</div><h3>'+escapeHtml(tr(p.name_en,p.name_ar))+'</h3>'+
  ((tr(p.description_en,p.description_ar))?'<p>'+escapeHtml(tr(p.description_en,p.description_ar))+'</p>':'')+
  (p.price!==null&&p.price!==undefined?formatPrice(p.price,p.price_lbp):'')+
- '</div></article>';
+ '</div><button class="add-order" type="button" data-add-id="'+escapeAttr(p.id)+'">'+words[lang].add+'</button></article>';
  }).join("")+'</div>';
+ document.querySelectorAll("[data-add-id]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.addId)));
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function escapeAttr(v){return escapeHtml(v);}
+function loadCart(){try{return JSON.parse(localStorage.getItem("bsfj-preorder-cart")||"[]").filter(x=>x&&x.id&&Number(x.qty)>0);}catch(_){return [];}}
+function saveCart(){localStorage.setItem("bsfj-preorder-cart",JSON.stringify(cart));updateCartBadge();}
+function cartProduct(id){return allProducts.find(p=>String(p.id)===String(id));}
+function addToCart(id){const p=cartProduct(id);if(!p)return;const found=cart.find(x=>String(x.id)===String(id));if(found)found.qty++;else cart.push({id:p.id,qty:1});saveCart();renderCart();}
+function changeCartQty(id,delta){const item=cart.find(x=>String(x.id)===String(id));if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>String(x.id)!==String(id));saveCart();renderCart();}
+function updateCartBadge(){const el=$("cartCount");if(el)el.textContent=cart.reduce((n,x)=>n+Number(x.qty||0),0);}
+function openCart(){renderCart();$("cartOverlay").classList.add("open");$("cartOverlay").setAttribute("aria-hidden","false");}
+function closeCart(){$("cartOverlay").classList.remove("open");$("cartOverlay").setAttribute("aria-hidden","true");}
+function renderCart(){
+ const labels=words[lang],items=cart.map(x=>({entry:x,product:cartProduct(x.id)})).filter(x=>x.product),host=$("cartItems"),checkout=$("cartCheckout");if(!host||!checkout)return;
+ if(!items.length){host.innerHTML='<div class="cart-empty">'+labels.cartEmpty+'</div>';checkout.hidden=true;updateCartBadge();return;}
+ checkout.hidden=false;let total=0;
+ host.innerHTML=items.map(({entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP),line=Number.isFinite(price)?Math.round(price)*entry.qty:null;if(line!==null)total+=line;return '<div class="cart-line"><div><strong>'+escapeHtml(tr(product.name_en,product.name_ar))+'</strong><small>'+(line!==null?new Intl.NumberFormat("en-US").format(Math.round(price))+' × '+entry.qty:'× '+entry.qty)+'</small></div><div class="qty-control"><button type="button" data-qty="-1" data-id="'+escapeAttr(product.id)+'">−</button><b>'+entry.qty+'</b><button type="button" data-qty="1" data-id="'+escapeAttr(product.id)+'">+</button></div></div>';}).join("");
+ $("cartTotal").textContent=new Intl.NumberFormat("en-US").format(total)+(lang==="ar"?" ل.ل.":" LBP");
+ host.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>changeCartQty(b.dataset.id,Number(b.dataset.qty))));
+ $("cartTitle").textContent=labels.cartTitle;$("totalLabel").textContent=labels.total;$("orderHint").textContent=labels.orderHint;$("sendOrder").textContent=labels.sendOrder;
+ $("whatsappWarning").hidden=!!whatsappNumber;$("whatsappWarning").textContent=labels.noWhatsapp;updateCartBadge();
+}
+function sendPreorder(){
+ const items=cart.map(x=>({entry:x,product:cartProduct(x.id)})).filter(x=>x.product);if(!items.length){alert(words[lang].cartEmpty);return;}
+ let wa=String(whatsappNumber||"").replace(/\\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);if(!wa){alert(words[lang].noWhatsapp);return;}
+ const lines=items.map(({entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return "- "+tr(product.name_en,product.name_ar)+" × "+entry.qty+(Number.isFinite(price)?" — "+new Intl.NumberFormat("en-US").format(Math.round(price)*entry.qty)+" LBP":"");});
+ const total=items.reduce((sum,{entry,product})=>{const price=Number(product.price_lbp??product.price*USD_TO_LBP);return sum+(Number.isFinite(price)?Math.round(price)*entry.qty:0);},0);
+ const message=lang==="ar"?"طلب جديد من منيو BS Fresh Juices\\n\\n"+lines.join("\\n")+"\\n\\nالمجموع: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل.":"New order from BS Fresh Juices menu\\n\\n"+lines.join("\\n")+"\\n\\nTotal: "+new Intl.NumberFormat("en-US").format(total)+" LBP";
+ window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
+}
 function renderContact(s){
  const section=$("contactSection"),details=$("contactDetails");
  if(!section||!details)return;
@@ -77,7 +104,7 @@ function renderContact(s){
 }
 function applyLanguage(){
  const t=words[lang];if(contactSettings)renderContact(contactSettings);const contactHeading=$("contactHeading");if(contactHeading)contactHeading.textContent=tr("Contact","تواصل معنا");document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- $("language").textContent=t.switch;$("loyaltyLink").textContent=loyaltyLinkText();$("description").textContent=t.description;$("back").textContent=t.back;
+ $("language").textContent=t.switch;$("cartOpen").firstChild.textContent=t.cartTitle+" ";$("loyaltyLink").textContent=loyaltyLinkText();renderCart();$("description").textContent=t.description;$("back").textContent=t.back;
  if(currentCategory)renderProducts(currentCategory);else renderCategories();
 }
 $("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";applyLanguage();});
@@ -87,6 +114,7 @@ window.addEventListener("popstate",event=>{
  else{renderCategories();}
 });
 $("back").addEventListener("click",()=>{if(currentCategory)history.back();else renderCategories();});
+$("cartOpen").addEventListener("click",openCart);$("cartClose").addEventListener("click",closeCart);$("cartOverlay").addEventListener("click",e=>{if(e.target===$("cartOverlay"))closeCart();});$("sendOrder").addEventListener("click",sendPreorder);updateCartBadge();
 $("year").textContent=new Date().getFullYear();
 async function start(){
  if(!window.supabase||!window.BS_SUPABASE_URL||!window.BS_SUPABASE_ANON_KEY){$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';return;}
@@ -98,8 +126,8 @@ async function start(){
    client.from("products").select("*").eq("is_active",true).order("sort_order").order("created_at")
   ]);
   if(settings.error)throw settings.error;if(categories.error)throw categories.error;if(products.error)throw products.error;
-  if(settings.data){const s=settings.data;contactSettings=s;loyaltyLinkLabels=s;loyaltyVisible=s.loyalty_visible!==false;renderContact(s);$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
-  cats=categories.data||[];allProducts=products.data||[];applyLanguage();
+  if(settings.data){const s=settings.data;contactSettings=s;whatsappNumber=s.contact_whatsapp||"";loyaltyLinkLabels=s;loyaltyVisible=s.loyalty_visible!==false;renderContact(s);$("brand").textContent=s.brand_name||"BS FRESH JUICES";if(s.logo_path){$("brandLogo").src=publicImage(s.logo_path);$("brandLogo").hidden=false;$("brandLogo").style.display="block";}else{$("brandLogo").hidden=true;$("brandLogo").style.display="none";}$("brand").style.display="block";$("footerBrand").textContent=s.brand_name||"BS Fresh Juices";$("tagline").textContent=tr(s.tagline_en,s.tagline_ar)||words[lang].description;/* Homepage colours stay intentionally calm and premium; category pages use their own saved themes. */}
+  cats=categories.data||[];allProducts=products.data||[];cart=cart.filter(x=>cartProduct(x.id));saveCart();applyLanguage();
  }catch(err){console.error(err);$("content").innerHTML='<div class="notice">'+words[lang].error+'</div>';}
 }
 start();
