@@ -28,12 +28,12 @@ function renderCart(){
 function sendPreorder(){
  const name=$("orderName").value.trim(),phone=$("orderPhone").value.trim(),pickup=$("pickupTime").value,note=$("orderNote").value.trim();
  if(!cart.length){alert(words[lang].cartEmpty);return;}if(!name||!phone||!pickup){alert(words[lang].required);return;}
- let wa=String(whatsappNumber||"").replace(/\\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);
+ let wa=String(whatsappNumber||"").replace(/\D/g,"");if(wa.startsWith("00"))wa=wa.slice(2);if(wa.startsWith("0"))wa="961"+wa.slice(1);
  if(!wa){alert(words[lang].noWhatsapp);return;}
  const lines=cart.map(x=>{const p=cartProduct(x.id);if(!p)return null;const n=tr(p.name_en,p.name_ar);const price=Number(p.price_lbp??p.price*USD_TO_LBP);return "- "+n+" × "+x.qty+(Number.isFinite(price)?" — "+new Intl.NumberFormat("en-US").format(Math.round(price)*x.qty)+" LBP":"");}).filter(Boolean);
  const total=cart.reduce((sum,x)=>{const p=cartProduct(x.id);const price=Number(p?.price_lbp??p?.price*USD_TO_LBP);return sum+(Number.isFinite(price)?Math.round(price)*x.qty:0);},0);
  const date=new Date(pickup).toLocaleString(lang==="ar"?"ar-LB":"en-LB");
- const message=lang==="ar"?"طلب مسبق جديد — BS Fresh Juices\\nالاسم: "+name+"\\nالهاتف: "+phone+"\\nوقت الاستلام المطلوب: "+date+"\\n\\nالأصناف:\\n"+lines.join("\\n")+"\\n\\nالمجموع التقريبي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل."+ (note?"\\nملاحظات: "+note:"")+"\\n\\nيرجى تأكيد توفر الطلب والوقت.":"New preorder — BS Fresh Juices\\nName: "+name+"\\nPhone: "+phone+"\\nPreferred pickup: "+date+"\\n\\nItems:\\n"+lines.join("\\n")+"\\n\\nEstimated total: "+new Intl.NumberFormat("en-US").format(total)+" LBP"+(note?"\\nNotes: "+note:"")+"\\n\\nPlease confirm availability and pickup time.";
+ const message=lang==="ar"?"طلب مسبق جديد — BS Fresh Juices\nالاسم: "+name+"\nالهاتف: "+phone+"\nوقت الاستلام المطلوب: "+date+"\n\nالأصناف:\n"+lines.join("\n")+"\n\nالمجموع التقريبي: "+new Intl.NumberFormat("en-US").format(total)+" ل.ل."+ (note?"\nملاحظات: "+note:"")+"\n\nيرجى تأكيد توفر الطلب والوقت.":"New preorder — BS Fresh Juices\nName: "+name+"\nPhone: "+phone+"\nPreferred pickup: "+date+"\n\nItems:\n"+lines.join("\n")+"\n\nEstimated total: "+new Intl.NumberFormat("en-US").format(total)+" LBP"+(note?"\nNotes: "+note:"")+"\n\nPlease confirm availability and pickup time.";
  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(message),"_blank","noopener");
 }
 function formatPrice(value,exactLbp){const usd=Number(value);if(!Number.isFinite(usd))return "";const lbp=exactLbp!==null&&exactLbp!==undefined?Number(exactLbp):Math.round(usd*USD_TO_LBP);const displayUsd=(lbp/USD_TO_LBP).toFixed(2);return '<div class="price"><span class="price-lbp">' + new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(lbp) + (lang==="ar"?" ل.ل.":" LBP") + '</span><span class="price-usd">$' + displayUsd + '</span></div>';}
